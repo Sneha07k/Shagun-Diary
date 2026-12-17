@@ -1,0 +1,102 @@
+{
+  "note": "Generated from the offline agent (backend: python -m agent) on agent/sample_ledger.json.",
+  "answer": {
+    "question": "Sharma ji Rohini wale ko kitna dena hai?",
+    "answer": "₹2,100 dena theek rahega. Rakesh Sharma ne last time ₹2,000 diya tha (2025-11-20), rounded up to a shagun amount.",
+    "suggested_amount": 2100,
+    "family": {
+      "family_id": "fam_rakesh",
+      "display_name": "Rakesh Sharma",
+      "locality": "Rohini"
+    },
+    "candidates": [
+      {
+        "family_id": "fam_rakesh",
+        "display_name": "Rakesh Sharma",
+        "locality": "Rohini",
+        "relation": "papa ke office wale",
+        "score": 0.7,
+        "reasons": [
+          "same surname",
+          "same locality (rohini)"
+        ]
+      },
+      {
+        "family_id": "fam_sunil",
+        "display_name": "Sunil Sharma",
+        "locality": "Dwarka",
+        "relation": "padosi",
+        "score": 0.1,
+        "reasons": [
+          "same surname",
+          "different locality (dwarka)"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "entry_id": "ent_1",
+        "direction": "received",
+        "amount": 1100,
+        "items": [],
+        "created_at": "2024-02-10T18:00:00+00:00"
+      },
+      {
+        "entry_id": "ent_2",
+        "direction": "given",
+        "amount": 2100,
+        "items": [],
+        "created_at": "2025-01-15T18:00:00+00:00"
+      },
+      {
+        "entry_id": "ent_3",
+        "direction": "received",
+        "amount": 2000,
+        "items": [
+          "mithai"
+        ],
+        "created_at": "2025-11-20T18:00:00+00:00"
+      }
+    ],
+    "mode": "offline"
+  },
+  "ask_which": {
+    "question": "Sharma ji ko kitna dena hai?",
+    "answer": "Kaun se? Rakesh Sharma (Rohini) ya Sunil Sharma (Dwarka)?",
+    "suggested_amount": null,
+    "family": null,
+    "candidates": [
+      {
+        "family_id": "fam_rakesh",
+        "display_name": "Rakesh Sharma",
+        "locality": "Rohini",
+        "relation": "papa ke office wale",
+        "score": 0.5,
+        "reasons": [
+          "same surname"
+        ]
+      },
+      {
+        "family_id": "fam_sunil",
+        "display_name": "Sunil Sharma",
+        "locality": "Dwarka",
+        "relation": "padosi",
+        "score": 0.5,
+        "reasons": [
+          "same surname"
+        ]
+      }
+    ],
+    "sources": [],
+    "mode": "offline"
+  },
+  "not_found": {
+    "question": "Kapoor sahab ko kitna dena hai?",
+    "answer": "Ledger mein is naam ki koi family nahi mili, so there is no history to suggest from. Naam ya jagah ke saath poochho, jaise 'Sharma ji Rohini wale'.",
+    "suggested_amount": null,
+    "family": null,
+    "candidates": [],
+    "sources": [],
+    "mode": "offline"
+  }
+}
