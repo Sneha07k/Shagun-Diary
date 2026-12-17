@@ -99,3 +99,10 @@ body {
 .code-input { text-transform: uppercase; letter-spacing: 0.3em; text-align: center; font-weight: 700; font-size: 1.2rem; }
 .form-btn { margin-top: 12px; }
 .invite-code { font-size: 2.2rem; font-weight: 800; letter-spacing: 0.3em; text-align: center; background: #f4efe9; border-radius: 12px; padding: 18px 8px; margin: 16px 0; }
+/* ---- Review: editing ---- */
+.amount-btn { background: none; border: 0; padding: 6px 0 6px 8px; font: inherit; font-weight: 700; color: #b3261e; white-space: nowrap; cursor: pointer; min-height: 40px; }
+.edit-row { display: flex; gap: 8px; align-items: center; margin: 4px 0 8px; }
+.amount-input { margin-top: 0; flex: 1; min-width: 0; }
+.mini-btn { padding: 10px 14px; font: inherit; font-weight: 600; color: #fff; background: #b3261e; border: 0; border-radius: 10px; cursor: pointer; min-height: 44px; }
+.mini-btn.ghost { background: #f4efe9; color: #7a6a58; }
+.dir-toggle { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 0.8rem; color: #7a6a58; text-decoration: underline; cursor: pointer; }
