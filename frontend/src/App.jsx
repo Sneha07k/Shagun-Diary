@@ -1,6 +1,8 @@
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
+import RequireHousehold from "./components/RequireHousehold";
 import Login from "./screens/Login";
+import Household from "./screens/Household";
 import Record from "./screens/Record";
 import Review from "./screens/Review";
 import Ledger from "./screens/Ledger";
@@ -12,13 +14,16 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route element={<Layout />}>
-        <Route path="/" element={<Record />} />
-        <Route path="/live" element={<LiveCounting />} />
-        <Route path="/ask" element={<Ask />} />
-        <Route path="/review/:sessionId" element={<Review />} />
-        <Route path="/ledger" element={<Ledger />} />
-        <Route path="/families/:id" element={<FamilyDetail />} />
+      <Route path="/household" element={<Household />} />
+      <Route element={<RequireHousehold />}>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Record />} />
+          <Route path="/live" element={<LiveCounting />} />
+          <Route path="/ask" element={<Ask />} />
+          <Route path="/review/:sessionId" element={<Review />} />
+          <Route path="/ledger" element={<Ledger />} />
+          <Route path="/families/:id" element={<FamilyDetail />} />
+        </Route>
       </Route>
     </Routes>
   );
