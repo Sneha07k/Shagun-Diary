@@ -30,7 +30,8 @@ def describe(ledger: Ledger, question: str) -> dict:
     """The parts of the question that match something in the ledger."""
     text = clean(question)
     keys = {phonetic_key(w) for w in text.split() if len(w) >= MIN_NAME_LEN}
-    found: dict[str, Optional[str]] = {"given_name": None, "surname": None, "locality": None, "relation": None}
+    found: dict[str, Optional[str]] = {"given_name": None, "surname": None, "locality": None, "relation": None,
+                                       "linked_person": None}
     for family in ledger.list_families():
         if family.surname and phonetic_key(family.surname) in keys:
             found["surname"] = found["surname"] or family.surname
@@ -41,6 +42,8 @@ def describe(ledger: Ledger, question: str) -> dict:
             found["locality"] = found["locality"] or family.locality
         if family.relation and f" {strip_honorifics(clean(family.relation))} " in f" {text} ":
             found["relation"] = found["relation"] or family.relation
+        if family.linked_to and phonetic_key(family.linked_to) in keys:  # "Pinky ke sasural wale"
+            found["linked_person"] = found["linked_person"] or family.linked_to
     return found
 
 

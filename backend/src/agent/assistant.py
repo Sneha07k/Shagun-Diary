@@ -27,7 +27,8 @@ def build_agent(ledger: Ledger, found: dict, model: Optional[Any] = None) -> Age
 
     @tool
     def search_families(given_name: Optional[str] = None, surname: Optional[str] = None,
-                        locality: Optional[str] = None, relation: Optional[str] = None) -> dict:
+                        locality: Optional[str] = None, relation: Optional[str] = None,
+                        linked_person: Optional[str] = None) -> dict:
         """Find families in the ledger matching a description.
 
         Args:
@@ -35,8 +36,9 @@ def build_agent(ledger: Ledger, found: dict, model: Optional[Any] = None) -> Age
             surname: Family name, e.g. "Sharma".
             locality: Where they live, e.g. "Rohini".
             relation: How they are related, e.g. "bua", "mama", "padosi".
+            linked_person: Someone the family is known through, e.g. "Pinky" in "Pinky ke sasural wale".
         """
-        result = tools.search_families(ledger, given_name, surname, locality, relation)
+        result = tools.search_families(ledger, given_name, surname, locality, relation, linked_person)
         found["candidates"] = result["candidates"]
         return result
 
