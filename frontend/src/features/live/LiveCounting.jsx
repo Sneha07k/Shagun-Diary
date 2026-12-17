@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { checkAmount } from "./amountCheck";
 import { postEntriesText, postPhoto } from "./api";
 import { photoToJpegBase64 } from "./photo";
 import { addPhrase, flush, hasAmount } from "./splitEnvelopes";
@@ -142,15 +143,27 @@ export default function LiveCounting() {
                 {envelope.error} <button onClick={() => retry(envelope)}>Retry</button>
               </div>
             )}
-            {envelope.session?.entries.map((entry) => (
-              <div key={entry.index} className="live-entry">
-                <span>{who(entry.mention)}</span>
-                <span className={`live-badge ${entry.decision}`}>{matchLabel(entry)}</span>
-                <span className="live-amount">
-                  {entry.mention.amount ? `₹${entry.mention.amount.toLocaleString("en-IN")}` : "₹?"}
-                </span>
-              </div>
-            ))}
+            {envelope.session?.entries.map((entry) => {
+              const check = checkAmount(entry.mention.amount);
+              return (
+                <div key={entry.index}>
+                  <div className="live-entry">
+                    <span>{who(entry.mention)}</span>
+                    <span className={`live-badge ${entry.decision}`}>{matchLabel(entry)}</span>
+                    <span className="live-amount">
+                      {entry.mention.amount ? `₹${entry.mention.amount.toLocaleString("en-IN")}` : "₹?"}
+                    </span>
+                  </div>
+                  {check && (
+                    <div className="live-check">
+                      ⚠ Check amount
+                      {check.suggestion && ` — did you mean ₹${check.suggestion.toLocaleString("en-IN")}?`}
+                      {" "}Fix it on Review.
+                    </div>
+                  )}
+                </div>
+              );
+            })}
             {envelope.session && <Link to={`/review/${envelope.session.session_id}`}>Review →</Link>}
           </li>
         ))}
