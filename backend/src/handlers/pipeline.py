@@ -12,11 +12,15 @@ log = logging.getLogger(__name__)
 
 def review_entries(mentions: list[Mention], families: list[Family]) -> list[dict]:
     """What the review screen shows: each mention with its match decision and candidates."""
-    names = {f.family_id: f.display_name for f in families}
+    by_id = {f.family_id: f for f in families}
     entries = []
     for index, mention in enumerate(mentions):
         result = core.match(mention, families)
-        candidates = [{**asdict(c), "display_name": names.get(c.family_id, c.family_id)}
+        # Enough about each candidate for "Rakesh Sharma (Rohini) or Sunil Sharma (Dwarka)?"
+        candidates = [{**asdict(c),
+                       "display_name": by_id[c.family_id].display_name if c.family_id in by_id else c.family_id,
+                       "locality": by_id[c.family_id].locality if c.family_id in by_id else None,
+                       "relation": by_id[c.family_id].relation if c.family_id in by_id else None}
                       for c in result.candidates]
         entries.append({
             "index": index,

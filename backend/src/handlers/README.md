@@ -1,6 +1,10 @@
 # Shagun Diary API (owner: Samidha)
 
+**Sample requests/responses:** [`backend/api-samples/`](../../api-samples/), one JSON file per call, generated
+from the real handlers by `scripts/make_api_samples.py`. Use them as frontend mocks.
+
 Base URL: the `ApiUrl` output of `sam deploy` (e.g. `https://abc123.execute-api.ap-southeast-2.amazonaws.com/dev`).
+Not deployed yet; until then use the samples. CORS allows any origin during development (incl. `http://localhost:5173`).
 
 **Auth:** every route except `/health` needs `Authorization: Bearer <Cognito ID token>`.
 Sign-in uses the Cognito user pool from the `UserPoolId` / `UserPoolClientId` outputs (email + password).
@@ -51,8 +55,9 @@ ledger   -> GET /families -> GET /families/{id}
                   "locality": "Rohini", "relation": null, "linked_person": null,
                   "amount": 2100, "items": ["mithai"], "needs_review": false},
       "decision": "auto_link | ask_user | new_family",
-      "candidates": [{"family_id": "fam_...", "display_name": "Rakesh Sharma", "score": 0.95,
-                      "reasons": ["surname matches", "..."], "conflicts": 0}],
+      "candidates": [{"family_id": "fam_...", "display_name": "Rakesh Sharma", "locality": "Rohini",
+                      "relation": "padosi", "score": 0.7, "reasons": ["same surname", "same locality (rohini)"],
+                      "conflicts": 0}],          // best first, at most 3
       "suggested_family_id": "fam_... (only for auto_link)"
     }
   ]
@@ -65,6 +70,8 @@ ledger   -> GET /families -> GET /families/{id}
   {"index": 2, "action": "skip"},
   {"index": 3, "action": "link", "family_id": "fam_...", "amount": 2500, "items": [], "direction": "given"}  // user corrections
 ]}
+// Correctable fields: amount, items, direction, given_name, surname, locality, relation, linked_person.
+// Corrected names are remembered, so the same description links automatically next time.
 
 // Family (in /families)
 {"family_id": "fam_...", "display_name": "Rakesh Sharma", "surname": "Sharma", "given_names": ["Rakesh"],

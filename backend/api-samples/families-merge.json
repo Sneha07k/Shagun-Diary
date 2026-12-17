@@ -1,0 +1,36 @@
+{
+  "note": "Fixes a duplicate: entries move to keep_id, merge_id is deleted.",
+  "request": {
+    "method": "POST",
+    "path": "/families/merge",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    },
+    "body": {
+      "keep_id": "fam_rakesh0001",
+      "merge_id": "fam_sunil00002"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "family": {
+        "family_id": "fam_rakesh0001",
+        "display_name": "Rakesh Sharma",
+        "surname": "Sharma",
+        "given_names": [
+          "Rakesh",
+          "Sunil"
+        ],
+        "aliases": [
+          "g=RAKES s=SARMA l=rohini",
+          "s=SARMA l=rohini"
+        ],
+        "locality": "Rohini",
+        "relation": "papa ke office wale",
+        "linked_to": null
+      },
+      "merged_from": "fam_sunil00002"
+    }
+  }
+}

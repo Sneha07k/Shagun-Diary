@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/me",
+    "headers": {}
+  },
+  "response": {
+    "status": 401,
+    "body": {
+      "error": "not signed in"
+    }
+  }
+}
