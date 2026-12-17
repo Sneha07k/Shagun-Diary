@@ -1,0 +1,351 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Shagun Diary backend. HTTP API + Lambda + DynamoDB + Cognito, with an optional
+  voice pipeline (S3 -> EventBridge -> Transcribe -> EventBridge -> Lambda).
+  Owner: Samidha. Teammates: send changes to her instead of editing this file.
+
+Parameters:
+  Stage:
+    Type: String
+    Default: dev
+    AllowedValues: [dev, prod]
+  BedrockModelId:
+    Type: String
+    Description: Bedrock model or inference-profile id used by extraction (ask Sneha).
+  BedrockRegion:
+    Type: String
+    Default: ""
+    Description: Region to call Bedrock in. Empty = the stack's region.
+  EnableTranscribe:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Voice uploads need Amazon Transcribe, which is Paid-plan only on new-experience projects.
+  TranscribeLanguages:
+    Type: String
+    Default: "en-IN,hi-IN"
+    Description: One code, or several for automatic language identification.
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Frontend origin for CORS, e.g. the Amplify URL. "*" while developing.
+
+Conditions:
+  VoiceEnabled: !Equals [!Ref EnableTranscribe, "true"]
+  BedrockInStackRegion: !Equals [!Ref BedrockRegion, ""]
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [arm64]
+    CodeUri: src/
+    MemorySize: 512
+    Timeout: 10
+    Layers: [!Ref DependenciesLayer]
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref DataTable
+
+Resources:
+  # ---------------------------------------------------------------- data
+  DataTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub shagun-diary-${Stage}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: PK, AttributeType: S }
+        - { AttributeName: SK, AttributeType: S }
+      KeySchema:
+        - { AttributeName: PK, KeyType: HASH }
+        - { AttributeName: SK, KeyType: RANGE }
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  DependenciesLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: !Sub shagun-diary-deps-${Stage}
+      ContentUri: layers/deps/
+      CompatibleRuntimes: [python3.13]
+      CompatibleArchitectures: [arm64]
+    Metadata:
+      BuildMethod: python3.13
+      BuildArchitecture: arm64
+
+  # ---------------------------------------------------------------- auth
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub shagun-diary-${Stage}
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Schema:
+        - { Name: email, Required: true, Mutable: true }
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+          RequireUppercase: false
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientName: shagun-diary-web
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+
+  # ---------------------------------------------------------------- api
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref Stage
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, OPTIONS]
+        MaxAge: 600
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+              audience: [!Ref UserPoolClient]
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 20
+
+  HealthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.health.handler
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /health, Method: GET, Auth: { Authorizer: NONE } }
+
+  HouseholdsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.households.me
+      Policies: [DynamoDBCrudPolicy: { TableName: !Ref DataTable }]
+      Events:
+        Me:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /me, Method: GET }
+
+  CreateHouseholdFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.households.create
+      Policies: [DynamoDBCrudPolicy: { TableName: !Ref DataTable }]
+      Events:
+        Create:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /households, Method: POST }
+
+  JoinHouseholdFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.households.join
+      Policies: [DynamoDBCrudPolicy: { TableName: !Ref DataTable }]
+      Events:
+        Join:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /households/join, Method: POST }
+
+  EntriesTextFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.entries_text.handler
+      Timeout: 29  # Bedrock extraction; HTTP API gives up at 30s
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !If [BedrockInStackRegion, !Ref AWS::Region, !Ref BedrockRegion]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref DataTable }
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: "*"
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /entries/text, Method: POST }
+
+  GetSessionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.sessions.get
+      Policies: [DynamoDBReadPolicy: { TableName: !Ref DataTable }]
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/sessions/{id}", Method: GET }
+
+  ConfirmSessionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.sessions.confirm
+      Timeout: 20
+      Policies: [DynamoDBCrudPolicy: { TableName: !Ref DataTable }]
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/sessions/{id}/confirm", Method: POST }
+
+  ListFamiliesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.families.list_all
+      Policies: [DynamoDBReadPolicy: { TableName: !Ref DataTable }]
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /families, Method: GET }
+
+  GetFamilyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.families.get
+      Policies: [DynamoDBReadPolicy: { TableName: !Ref DataTable }]
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/families/{id}", Method: GET }
+
+  MergeFamiliesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.families.merge
+      Policies: [DynamoDBCrudPolicy: { TableName: !Ref DataTable }]
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /families/merge, Method: POST }
+
+  # ------------------------------------------------- voice pipeline (optional)
+  AudioBucket:
+    Type: AWS::S3::Bucket
+    Condition: VoiceEnabled
+    Properties:
+      BucketName: !Sub shagun-diary-audio-${Stage}-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      NotificationConfiguration:
+        EventBridgeConfiguration: { EventBridgeEnabled: true }
+      LifecycleConfiguration:
+        Rules:
+          - Id: delete-recordings-after-7-days  # voice notes hold family names: don't keep them
+            Status: Enabled
+            ExpirationInDays: 7
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: [!Ref AllowedOrigin]
+            AllowedMethods: [PUT]
+            AllowedHeaders: ["*"]
+            MaxAge: 600
+
+  UploadsFunction:
+    Type: AWS::Serverless::Function
+    Condition: VoiceEnabled
+    Properties:
+      Handler: handlers.uploads.handler
+      Environment:
+        Variables:
+          AUDIO_BUCKET: !Ref AudioBucket
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref DataTable }
+        - S3WritePolicy: { BucketName: !Ref AudioBucket }
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /uploads, Method: POST }
+
+  StartTranscriptionFunction:
+    Type: AWS::Serverless::Function
+    Condition: VoiceEnabled
+    Properties:
+      Handler: handlers.transcription.start
+      Environment:
+        Variables:
+          AUDIO_BUCKET: !Ref AudioBucket
+          TRANSCRIBE_LANGUAGES: !Ref TranscribeLanguages
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref DataTable }
+        - S3CrudPolicy: { BucketName: !Ref AudioBucket }  # Transcribe reads audio and writes the transcript as us
+        - Statement:
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob]
+              Resource: "*"
+      Events:
+        AudioUploaded:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: [aws.s3]
+              detail-type: [Object Created]
+              detail:
+                bucket: { name: [!Ref AudioBucket] }
+                object: { key: [{ prefix: audio/ }] }
+
+  ProcessTranscriptFunction:
+    Type: AWS::Serverless::Function
+    Condition: VoiceEnabled
+    Properties:
+      Handler: handlers.transcription.finish
+      Timeout: 60
+      Environment:
+        Variables:
+          AUDIO_BUCKET: !Ref AudioBucket
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !If [BedrockInStackRegion, !Ref AWS::Region, !Ref BedrockRegion]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref DataTable }
+        - S3ReadPolicy: { BucketName: !Ref AudioBucket }
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: "*"
+      Events:
+        TranscriptionDone:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: [aws.transcribe]
+              detail-type: [Transcribe Job State Change]
+              detail:
+                TranscriptionJobStatus: [COMPLETED, FAILED]
+                TranscriptionJobName: [{ prefix: shagun-- }]
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the frontend (VITE_API_URL)
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  Region:
+    Value: !Ref AWS::Region
+  TableName:
+    Value: !Ref DataTable
+  AudioBucketName:
+    Condition: VoiceEnabled
+    Value: !Ref AudioBucket

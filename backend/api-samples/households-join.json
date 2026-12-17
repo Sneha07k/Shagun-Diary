@@ -1,0 +1,35 @@
+{
+  "note": "A second family member joins with the 6-letter code.",
+  "request": {
+    "method": "POST",
+    "path": "/households/join",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    },
+    "body": {
+      "invite_code": "3NSUCV"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "household_id": "hh_4e7b2aae4b94",
+      "name": "Joshi parivar",
+      "invite_code": "3NSUCV",
+      "created_by": "4f1c2a9e-sneha-sub",
+      "created_at": "2026-12-17T12:08:44.393+00:00",
+      "members": [
+        {
+          "user_id": "4f1c2a9e-sneha-sub",
+          "email": "sneha@example.com",
+          "joined_at": "2026-12-17T12:08:44.408+00:00"
+        },
+        {
+          "user_id": "7b2d-ishita-sub",
+          "email": "sneha@example.com",
+          "joined_at": "2026-12-17T12:08:44.426+00:00"
+        }
+      ]
+    }
+  }
+}
