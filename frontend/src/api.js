@@ -3,6 +3,9 @@ import familiesList from "./mocks/families-list.json";
 import familyGet from "./mocks/families-get.json";
 import confirmResult from "./mocks/sessions-confirm.json";
 import me from "./mocks/me.json";
+import meNoHousehold from "./mocks/me-no-household.json";
+import householdCreated from "./mocks/households-create.json";
+import householdJoined from "./mocks/households-join.json";
 import entriesText from "./mocks/entries-text.json";
 
 // Set VITE_API_URL in frontend/.env.local to use the real API.
@@ -18,14 +21,56 @@ async function request(path, options = {}) {
       Authorization: `Bearer ${localStorage.getItem("idToken")}`,
     },
   });
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.error || "Request failed");
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(body.error || "Request failed");
+    err.status = res.status; // 401 = not signed in, 403 = no household yet
+    throw err;
+  }
   return body;
 }
 
+// In mock mode the household is remembered in the browser, like the server would.
+const MOCK_KEY = "mockHousehold";
+const mockHousehold = () => JSON.parse(localStorage.getItem(MOCK_KEY) || "null");
+const saveMockHousehold = (h) => localStorage.setItem(MOCK_KEY, JSON.stringify(h));
+
 export async function getMe() {
-  if (!BASE) { await wait(200); return me.response.body; }
+  if (!BASE) {
+    await wait(200);
+    const household = mockHousehold();
+    return household
+      ? { ...me.response.body, household }
+      : meNoHousehold.response.body;
+  }
   return request("/me");
+}
+
+export async function createHousehold(name) {
+  if (!BASE) {
+    await wait(300);
+    const household = { ...householdCreated.response.body, name };
+    saveMockHousehold(household);
+    return household;
+  }
+  return request("/households", {
+    method: "POST",
+    body: JSON.stringify({ name }),
+  });
+}
+
+export async function joinHousehold(inviteCode) {
+  if (!BASE) {
+    await wait(300);
+    if (inviteCode.length !== 6) throw new Error("Invite codes have 6 characters");
+    const household = householdJoined.response.body;
+    saveMockHousehold(household);
+    return household;
+  }
+  return request("/households/join", {
+    method: "POST",
+    body: JSON.stringify({ invite_code: inviteCode }),
+  });
 }
 
 export async function getSession(id) {
