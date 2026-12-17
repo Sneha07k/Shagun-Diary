@@ -13,7 +13,7 @@ Transcribe: Transcribe needs the AWS paid plan. Other browsers get a type-it-in 
 |---|---|
 | `LiveCounting.jsx` | The screen. |
 | `splitEnvelopes.js` | When is an envelope finished? Once it has an amount and the next phrase starts something new (not "aur mithai"), after 2.5 s of silence, or when you say "agla" / "next" (anywhere, even mid-sentence: Chrome often hears several envelopes as one phrase). |
-| `amountCheck.js` | Warns about amounts speech recognition probably misheard: "paanch hazaar ek sau" sometimes comes back as 50100 ("did you mean ₹5,100?"). Warns only; Review fixes it. |
+| `amountCheck.js` | Amounts speech recognition probably misheard: "paanch hazaar ek sau" sometimes comes back as 50100. Such an envelope is held with "Did you mean ₹5,100?" and buttons [₹5,100] [Keep ₹50,100] [Edit]; nothing is sent until you choose. Amounts the server read (photos) get a warning instead. |
 | `useSpeech.js` | Speech recognition hook; restarts after Chrome's silence timeout. |
 | `api.js` | `POST /entries/text` and `POST /photo`. Without `VITE_API_URL` it returns mock sessions. |
 | `photo.js` | 📷 button: shrinks the photo to ≤1600 px JPEG in the browser, then `POST /photo`. The card shows what was read. |

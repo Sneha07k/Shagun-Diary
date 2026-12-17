@@ -77,6 +77,16 @@
   color: #8a5a00;
   font-size: 13px;
 }
+.live-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.live-choices button {
+  padding: 8px 12px;
+  border: 1px solid #e6d9c8;
+  border-radius: 8px;
+  background: #fff;
+  color: #2b2118;
+  font-size: 14px;
+}
+.live-choices button.primary { border-color: #b3261e; background: #b3261e; color: #fff; font-weight: 600; }
 .live-badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #f4efe9; }
 .live-badge.auto_link { background: #e3f1e5; color: #1e6b2e; }
 .live-badge.ask_user { background: #fdf0d5; color: #8a5a00; }
