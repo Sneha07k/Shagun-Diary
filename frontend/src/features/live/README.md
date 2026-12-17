@@ -14,6 +14,7 @@ Transcribe: Transcribe needs the AWS paid plan. Other browsers get a type-it-in 
 | `LiveCounting.jsx` | The screen. |
 | `splitEnvelopes.js` | When is an envelope finished? Once it has an amount and the next phrase starts something new (not "aur mithai"), after 2.5 s of silence, or when you say "agla" / "next" (anywhere, even mid-sentence: Chrome often hears several envelopes as one phrase). Within a phrase, a full stop or "then" / "phir" also starts a new envelope once the current one has an amount; "and" / "aur" / "with" continue it. Works for Hindi and English (India) mode. |
 | `amountCheck.js` | Amounts speech recognition probably misheard: "paanch hazaar ek sau" sometimes comes back as 50100 (Hindi) or "5000 100" (English). Also turns English mode's "51 000" and "1 lakh 51 000" into "51,000" and "1,51,000" before sending. Such an envelope is held with "Did you mean ₹5,100?" and buttons [₹5,100] [Keep ₹50,100] [Edit]; nothing is sent until you choose. Amounts the server read (photos) get a warning instead. |
+| `HindiKeyboard.jsx` | On-screen Hindi keyboard (the अ button next to the type box): quick words (जी, बुआ, मौसी, मामा…), vowels, vowel signs, consonants and 0–9. Hides the phone's own keyboard while open. |
 | `useSpeech.js` | Speech recognition hook; restarts after Chrome's silence timeout. |
 | `api.js` | `POST /entries/text` and `POST /photo`. Without `VITE_API_URL` it returns mock sessions. |
 | `photo.js` | 📷 button: shrinks the photo to ≤1600 px JPEG in the browser, then `POST /photo`. The card shows what was read. |
