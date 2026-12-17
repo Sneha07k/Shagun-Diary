@@ -1,0 +1,25 @@
+# Local planning docs (not published)
+docs/
+
+# Secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# SAM
+.aws-sam/
+samconfig.toml
+
+# Node / frontend
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
