@@ -70,3 +70,37 @@ test("words that only contain 'agla' don't split", () => {
   const { done } = speak("Aglawal ji 2100");
   assert.deepEqual(done, []);
 });
+
+// English (India) mode: what Chrome writes for "Sharma ji from Rohini gave 2100 and a sweet box,
+// then Sunita auntie gave 5100, next Gupta uncle gave 1100"
+const SHARMA = "Sharma ji from Rohini gave 2100 and a sweet box";
+
+test("English: one long phrase, split at 'then' and 'next'", () => {
+  const { pending, done } = speak(`${SHARMA} then Sunita auntie gave 5100 next Gupta uncle gave 1100`);
+  assert.deepEqual(done, [SHARMA, "Sunita auntie gave 5100"]);
+  assert.equal(pending, "Gupta uncle gave 1100");
+});
+
+test("English: Chrome's full stops split envelopes", () => {
+  const { pending, done } = speak(`${SHARMA}. Then Sunita auntie gave ₹5,100. Next, Gupta uncle gave 1100.`);
+  assert.deepEqual(done, [`${SHARMA}.`, "Sunita auntie gave ₹5,100."]);
+  assert.equal(pending, "Gupta uncle gave 1100.");
+});
+
+test("English: 'with a sweet box' after a pause stays with its envelope", () => {
+  const { pending, done } = speak("Sharma ji from Rohini gave 2100", "with a sweet box", "Sunita auntie gave 5100");
+  assert.deepEqual(done, ["Sharma ji from Rohini gave 2100 with a sweet box"]);
+  assert.equal(pending, "Sunita auntie gave 5100");
+});
+
+test("'then' / a full stop before any amount doesn't split", () => {
+  assert.deepEqual(speak("Sharma ji then gave 2100").done, []);
+  assert.deepEqual(speak("Dr. Mehta gave 1100").done, []);
+  assert.deepEqual(speak("Sharma ji 2100 phir Sunita bua 5100").done, ["Sharma ji 2100"]);
+});
+
+test("English: amounts in words still split", () => {
+  const { pending, done } = speak("Sunita auntie gave five thousand one hundred next Gupta uncle gave eleven hundred");
+  assert.deepEqual(done, ["Sunita auntie gave five thousand one hundred"]);
+  assert.equal(pending, "Gupta uncle gave eleven hundred");
+});
