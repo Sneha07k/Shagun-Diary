@@ -69,6 +69,14 @@
 .live-entry { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
 .live-entry span:first-child { flex: 1; font-weight: 600; }
 .live-amount { font-weight: 600; }
+.live-check {
+  margin: 2px 0 4px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fdf0d5;
+  color: #8a5a00;
+  font-size: 13px;
+}
 .live-badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #f4efe9; }
 .live-badge.auto_link { background: #e3f1e5; color: #1e6b2e; }
 .live-badge.ask_user { background: #fdf0d5; color: #8a5a00; }
