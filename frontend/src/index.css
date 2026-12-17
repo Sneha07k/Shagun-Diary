@@ -40,9 +40,38 @@ body {
   text-decoration: none;
   color: #7a6a58;
   font-weight: 500;
+  border-top: 3px solid transparent;
 }
 
 .bottom-nav a.active {
   color: #b3261e;
-  border-top: 3px solid #b3261e;
+  border-top-color: #b3261e;
 }
+/* ---- Review screen ---- */
+.page-title { font-size: 1.3rem; margin-bottom: 4px; }
+.muted { color: #7a6a58; font-size: 0.9rem; }
+.transcript { background: #f4efe9; padding: 12px; border-radius: 10px; margin: 12px 0 16px; font-size: 0.95rem; }
+
+.entry { border: 1px solid #e6d9c8; border-radius: 12px; padding: 12px; margin-bottom: 14px; background: #fff; }
+.entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.entry-who { font-weight: 600; }
+.entry-amount { font-weight: 700; color: #b3261e; white-space: nowrap; }
+.entry-meta { color: #7a6a58; font-size: 0.85rem; margin: 2px 0 10px; }
+.badge { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; margin-right: 6px; }
+.badge.warn { background: #fde7e5; color: #b3261e; }
+.badge.ok { background: #e3f4e7; color: #1e6b34; }
+
+.choice { display: block; width: 100%; text-align: left; border: 2px solid #e6d9c8; background: #fffaf3; border-radius: 10px; padding: 12px; margin-top: 8px; font: inherit; cursor: pointer; min-height: 52px; }
+.choice.selected { border-color: #b3261e; background: #fdf1ef; }
+.choice-name { font-weight: 600; }
+.choice-score { float: right; font-size: 0.85rem; color: #7a6a58; }
+.reasons { list-style: none; margin-top: 4px; font-size: 0.82rem; }
+.reasons li.good::before { content: "\2713  "; color: #1e6b34; }
+.reasons li.bad::before { content: "\26A0  "; color: #b3261e; }
+
+.confirm-bar { position: sticky; bottom: 52px; padding: 24px 0 8px; background: linear-gradient(to bottom, rgba(255,250,243,0), #fffaf3 40%); }
+.entry.pending { border-color: #b3261e; }
+.pending-note { color: #b3261e; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+.confirm-btn { width: 100%; padding: 16px; font: inherit; font-weight: 700; color: #fff; background: #b3261e; border: 0; border-radius: 12px; cursor: pointer; }
+.confirm-btn:disabled { background: #cbbfb1; cursor: not-allowed; }
+.error { color: #b3261e; margin-top: 8px; }
