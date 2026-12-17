@@ -91,3 +91,11 @@ body {
 .family-card { display: block; text-decoration: none; color: inherit; border: 1px solid #e6d9c8; border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fff; min-height: 52px; }
 .family-card:active { background: #fdf1ef; }
 .family-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: #7a6a58; }
+/* ---- Household ---- */
+.center-note { padding: 24px 16px; }
+.tabs { display: flex; gap: 8px; margin: 16px 0 4px; }
+.tabs button { flex: 1; padding: 12px 8px; font: inherit; font-weight: 600; border: 2px solid #e6d9c8; background: #fffaf3; color: #7a6a58; border-radius: 10px; cursor: pointer; min-height: 48px; }
+.tabs button.active { border-color: #b3261e; color: #b3261e; background: #fdf1ef; }
+.code-input { text-transform: uppercase; letter-spacing: 0.3em; text-align: center; font-weight: 700; font-size: 1.2rem; }
+.form-btn { margin-top: 12px; }
+.invite-code { font-size: 2.2rem; font-weight: 800; letter-spacing: 0.3em; text-align: center; background: #f4efe9; border-radius: 12px; padding: 18px 8px; margin: 16px 0; }
