@@ -40,11 +40,12 @@ body {
   text-decoration: none;
   color: #7a6a58;
   font-weight: 500;
+  border-top: 3px solid transparent;
 }
 
 .bottom-nav a.active {
   color: #b3261e;
-  border-top: 3px solid #b3261e;
+  border-top-color: #b3261e;
 }
 /* ---- Review screen ---- */
 .page-title { font-size: 1.3rem; margin-bottom: 4px; }
@@ -68,7 +69,9 @@ body {
 .reasons li.good::before { content: "\2713  "; color: #1e6b34; }
 .reasons li.bad::before { content: "\26A0  "; color: #b3261e; }
 
-.confirm-bar { position: sticky; bottom: 70px; padding-top: 8px; }
+.confirm-bar { position: sticky; bottom: 52px; padding: 24px 0 8px; background: linear-gradient(to bottom, rgba(255,250,243,0), #fffaf3 40%); }
+.entry.pending { border-color: #b3261e; }
+.pending-note { color: #b3261e; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
 .confirm-btn { width: 100%; padding: 16px; font: inherit; font-weight: 700; color: #fff; background: #b3261e; border: 0; border-radius: 12px; cursor: pointer; }
 .confirm-btn:disabled { background: #cbbfb1; cursor: not-allowed; }
 .error { color: #b3261e; margin-top: 8px; }
