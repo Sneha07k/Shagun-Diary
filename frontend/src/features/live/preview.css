@@ -1,0 +1,11 @@
+/* Dev preview only: a copy of the app shell from Tanishka's src/index.css (routing-layout branch). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #f4efe9; color: #2b2118; }
+.app { max-width: 480px; min-height: 100vh; margin: 0 auto; display: flex; flex-direction: column; background: #fffaf3; }
+.app-main { flex: 1; padding: 16px; padding-bottom: 80px; }
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; display: flex; background: #fff; border-top: 1px solid #e6d9c8;
+}
+.bottom-nav a { flex: 1; padding: 14px 0; text-align: center; text-decoration: none; color: #7a6a58; font-weight: 500; }
+.bottom-nav a.active { color: #b3261e; border-top: 3px solid #b3261e; }

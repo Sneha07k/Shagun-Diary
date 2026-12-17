@@ -1,0 +1,67 @@
+/* Colours follow src/index.css (Tanishka's app shell). */
+
+.live h2 { margin-bottom: 4px; }
+.live-hint { color: #7a6a58; font-size: 14px; margin-bottom: 12px; }
+
+.live-stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.live-stats div {
+  flex: 1;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #e6d9c8;
+  border-radius: 10px;
+  text-align: center;
+  color: #7a6a58;
+  font-size: 13px;
+}
+.live-stats strong { display: block; font-size: 20px; color: #2b2118; }
+
+.live-controls { display: flex; gap: 8px; margin-bottom: 12px; }
+.live-controls select { padding: 0 8px; border: 1px solid #e6d9c8; border-radius: 10px; background: #fff; color: #2b2118; }
+.live-mic {
+  flex: 1;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #b3261e;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+.live-mic.on { background: #2b2118; }
+
+.live-warn { color: #b3261e; font-size: 14px; margin-bottom: 12px; }
+
+.live-now {
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 2px dashed #e6d9c8;
+  border-radius: 10px;
+  font-size: 16px;
+}
+.live-interim { color: #7a6a58; }
+
+.live-type { display: flex; gap: 8px; margin-bottom: 16px; }
+.live-type input { flex: 1; min-width: 0; padding: 10px; border: 1px solid #e6d9c8; border-radius: 10px; font-size: 16px; background: #fff; color: #2b2118; }
+.live-type button { padding: 0 16px; border: 1px solid #b3261e; border-radius: 10px; background: #fff; color: #b3261e; }
+
+.live-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.live-card { padding: 12px; background: #fff; border: 1px solid #e6d9c8; border-radius: 10px; }
+.live-card.failed { border-color: #b3261e; }
+.live-card a { display: inline-block; margin-top: 6px; color: #b3261e; font-size: 14px; }
+.live-said { color: #7a6a58; font-size: 13px; font-style: italic; margin-bottom: 6px; }
+.live-status { font-size: 14px; color: #7a6a58; }
+
+.live-entry { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.live-entry span:first-child { flex: 1; font-weight: 600; }
+.live-amount { font-weight: 600; }
+.live-badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #f4efe9; }
+.live-badge.auto_link { background: #e3f1e5; color: #1e6b2e; }
+.live-badge.ask_user { background: #fdf0d5; color: #8a5a00; }
+
+.live-debug { margin-top: 16px; font-size: 13px; color: #7a6a58; }
+.live-debug ol { padding-left: 20px; margin-top: 6px; }
