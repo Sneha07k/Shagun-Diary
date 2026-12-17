@@ -1,0 +1,33 @@
+{
+  "note": "Synthetic. Families copied from eval/ledger.json (Sneha's resolver eval, with its confusers); entries made up.",
+  "families": [
+    {"family_id": "fam_rakesh", "display_name": "Rakesh Sharma", "surname": "Sharma", "given_names": ["Rakesh"], "locality": "Rohini", "relation": "papa ke office wale"},
+    {"family_id": "fam_sunil", "display_name": "Sunil Sharma", "surname": "Sharma", "given_names": ["Sunil"], "locality": "Dwarka", "relation": "padosi"},
+    {"family_id": "fam_verma", "display_name": "Ashok Verma", "surname": "Verma", "given_names": ["Ashok"], "locality": "Rohini"},
+    {"family_id": "fam_pinky", "display_name": "Gupta family (Pinky's in-laws)", "surname": "Gupta", "relation": "sasural wale", "linked_to": "Pinky"},
+    {"family_id": "fam_bua", "display_name": "Sunita Bua", "given_names": ["Sunita"], "locality": "Meerut", "relation": "bua"},
+    {"family_id": "fam_mama", "display_name": "Anil Khanna (Mama ji)", "surname": "Khanna", "given_names": ["Anil"], "locality": "Chandigarh", "relation": "mama"},
+    {"family_id": "fam_chhabra", "display_name": "Chhabra family", "surname": "Chhabra", "locality": "Dwarka"},
+    {"family_id": "fam_agarwal", "display_name": "Rajesh Agarwal", "surname": "Agarwal", "given_names": ["Rajesh"], "locality": "Karol Bagh"},
+    {"family_id": "fam_mehta", "display_name": "Mehta ji", "surname": "Mehta", "locality": "Rohini", "relation": "padosi"},
+    {"family_id": "fam_harpreet", "display_name": "Harpreet Singh", "surname": "Singh", "given_names": ["Harpreet"], "locality": "Ludhiana"},
+    {"family_id": "fam_vikram", "display_name": "Vikram Singh", "surname": "Singh", "given_names": ["Vikram"], "locality": "Rohini"},
+    {"family_id": "fam_kamla", "display_name": "Kamla Mausi", "given_names": ["Kamla"], "locality": "Jaipur", "relation": "mausi"}
+  ],
+  "entries": [
+    {"entry_id": "e01", "family_id": "fam_rakesh", "direction": "received", "amount": 1100, "items": [], "created_at": "2024-02-10"},
+    {"entry_id": "e02", "family_id": "fam_rakesh", "direction": "given", "amount": 2100, "items": [], "created_at": "2025-01-15"},
+    {"entry_id": "e03", "family_id": "fam_rakesh", "direction": "received", "amount": 2000, "items": ["mithai"], "created_at": "2025-11-20"},
+    {"entry_id": "e04", "family_id": "fam_sunil", "direction": "received", "amount": 1100, "items": [], "created_at": "2025-11-20"},
+    {"entry_id": "e05", "family_id": "fam_verma", "direction": "received", "amount": 501, "items": [], "created_at": "2025-11-20"},
+    {"entry_id": "e06", "family_id": "fam_pinky", "direction": "received", "amount": 11000, "items": [], "created_at": "2023-12-01"},
+    {"entry_id": "e07", "family_id": "fam_pinky", "direction": "received", "amount": 3100, "items": ["saree"], "created_at": "2025-11-20"},
+    {"entry_id": "e08", "family_id": "fam_bua", "direction": "received", "amount": 5100, "items": [], "created_at": "2025-11-20"},
+    {"entry_id": "e09", "family_id": "fam_mama", "direction": "received", "amount": 11000, "items": [], "created_at": "2025-11-20"},
+    {"entry_id": "e10", "family_id": "fam_chhabra", "direction": "given", "amount": 1100, "items": [], "created_at": "2024-05-05"},
+    {"entry_id": "e11", "family_id": "fam_agarwal", "direction": "received", "amount": 2500, "items": [], "created_at": "2025-11-20"},
+    {"entry_id": "e12", "family_id": "fam_harpreet", "direction": "received", "amount": 2100, "items": [], "created_at": "2025-11-20"},
+    {"entry_id": "e13", "family_id": "fam_vikram", "direction": "received", "amount": 1500, "items": [], "created_at": "2025-11-20"},
+    {"entry_id": "e14", "family_id": "fam_kamla", "direction": "received", "amount": 750, "items": [], "created_at": "2025-11-20"}
+  ]
+}

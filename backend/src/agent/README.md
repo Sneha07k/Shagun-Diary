@@ -12,6 +12,7 @@ with the past entries it used as sources. Never invents an amount: no history, n
 | `service.py` | `answer(question, ledger)`: picks offline or Bedrock. Handlers call only this. |
 | `ledger.py` | What the agent reads. `handlers/ask.py` adapts Samidha's Store to it. |
 | `sample_ledger.json` | Made-up household for local runs and the frontend mocks. |
+| `eval/` | 32 labelled questions, scored for wrong advice and accuracy: `python -m agent.eval`. Results in `eval/README.md`. |
 
 **Which family?** For a question, the top match is used if nothing contradicts it and it
 clearly leads the runner-up. That's looser than auto-linking an entry, on purpose: a wrong
