@@ -68,7 +68,7 @@ backend/tests/test_handlers_*.py, test_storage.py
 - REST API: `/uploads`, `/entries/text`, `/sessions/{id}`, `/sessions/{id}/confirm`, `/families`, `/families/{id}`, `/families/merge`
 - **Cognito** login + **shared household** (layer +2): several users in one household, safe concurrent saves (DynamoDB conditional writes)
 - Deploys the backend; AWS Budgets alert
-- **AWS account admin:** creates an IAM user + CLI access key for each teammate (Sneha: Bedrock · Ishita: Bedrock + Transcribe · Tanishka: Amplify), shares keys privately (never in the group chat or repo), and removes them after judging
+- **AWS account admin:** gives each teammate access through **IAM Identity Center** (SSO login, no long-lived keys) with the permissions they need (Sneha: Bedrock · Ishita: Bedrock + Transcribe · Tanishka: Amplify), shares the access portal URL + regions, and removes access after judging
 
 **Starts with:** stub versions of `extract_entries` / `resolve` that return fixed data, so she isn't blocked by Sneha.
 
@@ -194,7 +194,7 @@ Keep the right lines, delete the markers, then `git add <file>` and `git commit`
 | Person | Tasks | Example commits |
 |---|---|---|
 | **Sneha** | Create repo, collaborators, branch protection · normaliser ✅ · `score.py` | `feat(resolver): name normalisation…`, `feat(resolver): candidate scoring with reasons` |
-| **Samidha** | Install AWS CLI + SAM CLI · AWS account + **Bedrock model access request** · **IAM users for the team** · SAM hello-world deployed · DynamoDB tables | `chore(infra): SAM template with hello API`, `feat(infra): DynamoDB tables` |
+| **Samidha** | Install AWS CLI + SAM CLI · AWS account + **Bedrock model access request** · **Identity Center access for the team** · SAM hello-world deployed · DynamoDB tables | `chore(infra): SAM template with hello API`, `feat(infra): DynamoDB tables` |
 | **Tanishka** | Vite + React scaffold · routing + mobile layout · mock data · Record screen UI | `chore(ui): scaffold Vite React app`, `feat(ui): record screen layout` |
 | **Ishita** | Test Transcribe on 3 real Hinglish voice notes (console) · Strands Agents hello-world locally | `spike(agent): Strands agent hello world`, `docs(agent): Transcribe Hinglish test results` |
 
@@ -243,3 +243,58 @@ Keep the right lines, delete the markers, then `git add <file>` and `git commit`
 - [ ] Video < 3 min, shows who it's for, the demo, and **where AWS fits**
 - [ ] No secrets in the repo history
 - [ ] Team members finalised (can't change after submitting)
+
+---
+
+## 8. Plan B: AWS open-source, run locally
+
+**Trigger:** if AWS console access still isn't working at **Thu 17 Dec, 9 PM**, we switch to this plan. If access is fixed later, we switch pieces back to the cloud one at a time. The code is built so each part can be swapped.
+
+**Eligibility:** the rules say using AWS open-source tools *or* AWS services is mandatory, and local and deployed projects are scored "with the same care". Strands Agents, SAM CLI, LocalStack and Finch are on the hackathon's list of allowed tools. (We've asked the organisers on Discord to confirm.)
+
+### What changes
+
+| Part | Cloud plan | Plan B |
+|---|---|---|
+| LLM (extraction + agent) | Bedrock | **Strands Agents** with a local model through **Ollama** (switching back to Bedrock = change the Strands model provider) |
+| API + Lambdas | API Gateway + Lambda | Same `template.yaml`, run with **SAM CLI** (`sam local start-api`) |
+| Containers for SAM/LocalStack | — | **Finch** (AWS open-source) or Docker Desktop |
+| Storage | DynamoDB + S3 | **LocalStack** (DynamoDB + S3) |
+| Speech-to-text | Transcribe | Browser speech recognition (Web Speech API, `hi-IN` / `en-IN`) → text → `POST /entries/text` |
+| Pipeline | S3 → Transcribe → EventBridge → Lambda | Synchronous: text → extract → resolve → save (simpler) |
+| Login | Cognito | Dropped; simple household picker |
+| Hosting | Amplify | Run locally; demo filmed on laptop + phone on same Wi-Fi |
+| Envelope photos (stretch) | Bedrock vision | Dropped |
+
+**Unchanged:** resolver, evaluation, amount parser, output validation, all frontend screens, the review flow, the agent's tools.
+
+### What each person does differently
+
+**Sneha**
+- Add a **Strands-based model client** for extraction (Ollama now, Bedrock later) behind the existing `ModelClient` interface
+- **First:** test the local model on Hinglish transcripts and pick the model. If quality is poor, keep the amount cross-check and lean on the review screen
+- Eval, integration and PR merges as before
+
+**Samidha**
+- Install **Finch** (or Docker Desktop) + **SAM CLI** + **LocalStack**
+- Same `template.yaml` and handlers; run with `sam local start-api` against LocalStack
+- Replace the Transcribe/EventBridge chain with the synchronous `/entries/text` pipeline
+- A single start script (`start-local`) that brings everything up, so anyone on the team can run the app
+- Keep pushing on the AWS access issue (Support + Discord); keep `sam deploy` working for when it's fixed
+
+**Tanishka**
+- No change to screens. API base URL comes from config (local now, cloud later)
+- Login → simple household picker. PWA still works locally
+
+**Ishita**
+- Live counting with the browser's **Web Speech API** (continuous recognition, Chrome) instead of Transcribe streaming
+- Strands agent with the **Ollama** provider. Same tools
+- Envelope photos dropped
+
+### Setup tonight (everyone, whatever happens)
+- Install **Ollama** and pull the chosen model (Sneha confirms which, after the Hinglish test)
+- Samidha + whoever runs the backend: Finch or Docker Desktop (needs WSL2 on Windows, so allow time)
+- Check laptop RAM: about 8 GB free for a 7–8B model; otherwise use a smaller 3–4B model
+
+### Video and writeup
+The architecture slide names each AWS open-source tool and its job: **Strands Agents** runs extraction and the agent, **SAM CLI** runs the API and Lambda functions, **LocalStack** provides DynamoDB and S3, **Finch** runs the containers. Say plainly why: "built to deploy on AWS; run locally with AWS's open-source tools."
