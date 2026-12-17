@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { checkAmount, findMisheard, withAmount } from "./amountCheck";
+import { checkAmount, findMisheard, normaliseAmounts, withAmount } from "./amountCheck";
 import { postEntriesText, postPhoto } from "./api";
 import { photoToJpegBase64 } from "./photo";
 import { addPhrase, flush, hasAmount } from "./splitEnvelopes";
@@ -17,6 +17,12 @@ const LANGS = [
 function who(mention) {
   const name = [mention.given_name, mention.surname].filter(Boolean).join(" ");
   return name || mention.relation || mention.raw_text;
+}
+
+// Did Chrome show words while you spoke that its final text left out?
+function lostWords(draft, text) {
+  const final = text.toLowerCase();
+  return Boolean(draft) && draft.toLowerCase().split(/\s+/).some((word) => !final.includes(word));
 }
 
 function rupees(amount) {
@@ -58,7 +64,8 @@ export default function LiveCounting() {
   }, []);
 
   // An amount that looks misheard (50100 for "paanch hazaar ek sau") waits for one tap instead of being sent.
-  const queue = useCallback((text) => {
+  const queue = useCallback((said) => {
+    const text = normaliseAmounts(said); // "1 lakh 51 000" -> "1,51,000"
     const misheard = findMisheard(text);
     if (!misheard) return send(text);
     setEnvelopes((list) => [{ id: nextId.current++, text, misheard, status: "check" }, ...list]);
@@ -70,8 +77,8 @@ export default function LiveCounting() {
     step.done.forEach((text) => queue(text));
   }, [queue]);
 
-  const onPhrase = useCallback((phrase) => {
-    setHeard((list) => [...list, phrase.trim()]);
+  const onPhrase = useCallback((phrase, { draft, rescued } = {}) => {
+    setHeard((list) => [...list, { text: phrase.trim(), draft: draft?.trim(), rescued }]);
     apply(addPhrase(pendingRef.current, phrase));
   }, [apply]);
 
@@ -94,8 +101,11 @@ export default function LiveCounting() {
   }
 
   function chooseAmount(envelope, amount) {
-    const { token, heard } = envelope.misheard;
-    send(withAmount(envelope.text, token, amount), { id: envelope.id, confirmed: amount === heard });
+    send(withAmount(envelope.text, envelope.misheard.token, amount), { id: envelope.id });
+  }
+
+  function keepAsHeard(envelope) {
+    send(envelope.text, { id: envelope.id, confirmed: true });
   }
 
   function edit(envelope) {
@@ -141,6 +151,11 @@ export default function LiveCounting() {
       ) : (
         <p className="live-warn">Voice needs Chrome (or Android Chrome). You can still type envelopes below.</p>
       )}
+      {speech.listening && (
+        <p className={`live-mic-status ${speech.ready ? "ready" : ""}`}>
+          {speech.ready ? "🔴 Listening, speak now" : "Starting the mic… wait a moment before speaking"}
+        </p>
+      )}
       {speech.error && <p className="live-warn">{speech.error}</p>}
 
       {(pending || speech.interim) && (
@@ -164,7 +179,7 @@ export default function LiveCounting() {
             <div className="live-said">"{envelope.text}"</div>
             {envelope.status === "check" && (
               <div className="live-check">
-                Heard {rupees(envelope.misheard.heard)}.{" "}
+                Heard {envelope.misheard.heard ? rupees(envelope.misheard.heard) : `"${envelope.misheard.label}"`}.{" "}
                 {envelope.misheard.suggestion ? `Did you mean ${rupees(envelope.misheard.suggestion)}?` : "Is that right?"}
                 <div className="live-choices">
                   {envelope.misheard.suggestion && (
@@ -172,8 +187,9 @@ export default function LiveCounting() {
                       {rupees(envelope.misheard.suggestion)}
                     </button>
                   )}
-                  <button onClick={() => chooseAmount(envelope, envelope.misheard.heard)}>
-                    {envelope.misheard.suggestion ? "Keep" : "Yes,"} {rupees(envelope.misheard.heard)}
+                  <button onClick={() => keepAsHeard(envelope)}>
+                    {!envelope.misheard.heard ? "Keep as heard"
+                      : `${envelope.misheard.suggestion ? "Keep" : "Yes,"} ${rupees(envelope.misheard.heard)}`}
                   </button>
                   <button onClick={() => edit(envelope)}>Edit</button>
                 </div>
@@ -215,7 +231,17 @@ export default function LiveCounting() {
       {heard.length > 0 && (
         <details className="live-debug">
           <summary>What the browser heard ({heard.length} {heard.length === 1 ? "phrase" : "phrases"})</summary>
-          <ol>{heard.map((phrase, i) => <li key={i}>{phrase}</li>)}</ol>
+          <ol>
+            {heard.map((phrase, i) => (
+              <li key={i}>
+                {phrase.text}
+                {phrase.rescued && <small> (kept: Chrome stopped before finishing it)</small>}
+                {lostWords(phrase.draft, phrase.text) && (
+                  <small className="live-draft">while speaking it showed: "{phrase.draft}"</small>
+                )}
+              </li>
+            ))}
+          </ol>
         </details>
       )}
     </div>
