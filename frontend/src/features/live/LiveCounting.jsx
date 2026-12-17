@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { checkAmount, findMisheard, normaliseAmounts, withAmount } from "./amountCheck";
 import { postEntriesText, postPhoto } from "./api";
+import HindiKeyboard from "./HindiKeyboard";
 import { photoToJpegBase64 } from "./photo";
 import { addPhrase, flush, hasAmount } from "./splitEnvelopes";
 import { useSpeech } from "./useSpeech";
@@ -41,6 +42,7 @@ export default function LiveCounting() {
   const [pending, setPending] = useState("");
   const [heard, setHeard] = useState([]);
   const [typed, setTyped] = useState("");
+  const [hindiKeys, setHindiKeys] = useState(false);
   const pendingRef = useRef("");
   const nextId = useRef(1);
 
@@ -113,10 +115,19 @@ export default function LiveCounting() {
     setTyped(envelope.text);
   }
 
-  function addTyped(event) {
-    event.preventDefault();
+  function submitTyped() {
     if (typed.trim()) queue(typed.trim());
     setTyped("");
+  }
+
+  function addTyped(event) {
+    event.preventDefault();
+    submitTyped();
+  }
+
+  // Hindi keyboard: a whole word gets a space before and after, so names stay separate.
+  function typeWord(word) {
+    setTyped((text) => `${text && !text.endsWith(" ") ? `${text} ` : text}${word} `);
   }
 
   async function addPhoto(event) {
@@ -165,13 +176,35 @@ export default function LiveCounting() {
       )}
 
       <form className="live-type" onSubmit={addTyped}>
-        <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Or type: Sunita bua 5100" />
+        <input
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          placeholder={hindiKeys ? "सुनीता बुआ 5100" : "Or type: Sunita bua 5100"}
+          inputMode={hindiKeys ? "none" : undefined} // keep the phone's own keyboard away while ours is open
+        />
         <button type="submit">Add</button>
+        <button
+          type="button"
+          className={`live-photo ${hindiKeys ? "on" : ""}`}
+          onClick={() => setHindiKeys((open) => !open)}
+          title="Hindi keyboard"
+          aria-pressed={hindiKeys}
+        >
+          अ
+        </button>
         <label className="live-photo" title="Photo of an envelope">
           📷
           <input type="file" accept="image/*" capture="environment" onChange={addPhoto} hidden />
         </label>
       </form>
+      {hindiKeys && (
+        <HindiKeyboard
+          onType={(text) => setTyped((current) => current + text)}
+          onWord={typeWord}
+          onBackspace={() => setTyped((current) => current.slice(0, -1))}
+          onDone={submitTyped}
+        />
+      )}
 
       <ul className="live-list">
         {envelopes.map((envelope) => (
