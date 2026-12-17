@@ -158,7 +158,7 @@ export default function LiveCounting() {
 
       {heard.length > 0 && (
         <details className="live-debug">
-          <summary>What the browser heard ({heard.length} phrases)</summary>
+          <summary>What the browser heard ({heard.length} {heard.length === 1 ? "phrase" : "phrases"})</summary>
           <ol>{heard.map((phrase, i) => <li key={i}>{phrase}</li>)}</ol>
         </details>
       )}
