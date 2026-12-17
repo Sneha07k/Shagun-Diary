@@ -3,6 +3,7 @@ import familiesList from "./mocks/families-list.json";
 import familyGet from "./mocks/families-get.json";
 import confirmResult from "./mocks/sessions-confirm.json";
 import me from "./mocks/me.json";
+import entriesText from "./mocks/entries-text.json";
 
 // Set VITE_API_URL in frontend/.env.local to use the real API.
 // Leave it unset to use the mock files.
@@ -48,4 +49,12 @@ export async function getFamilies() {
 export async function getFamily(id) {
   if (!BASE) { await wait(200); return familyGet.response.body; }
   return request(`/families/${id}`);
+}
+
+export async function createEntriesFromText(text) {
+  if (!BASE) { await wait(600); return entriesText.response.body; }
+  return request("/entries/text", {
+    method: "POST",
+    body: JSON.stringify({ text }),
+  });
 }
