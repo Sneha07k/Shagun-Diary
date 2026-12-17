@@ -1,8 +1,16 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { useMe } from "../me";
 
 export default function Layout() {
+  const me = useMe();
   return (
     <div className="app">
+      <header className="app-header">
+        <span className="app-title">Shagun Diary</span>
+        <Link to="/household-info" className="household-link">
+          {me?.household?.name} {"\u203A"}
+        </Link>
+      </header>
       <main className="app-main">
         <Outlet />
       </main>

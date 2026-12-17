@@ -1,16 +1,70 @@
-# React + Vite
+# Shagun Diary: frontend (owner: Tanishka)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Mobile-first React app (Vite). Type or speak what was read out on counting night, review who each envelope is from, confirm, and keep one shared family ledger.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```
+cd frontend
+npm install
+npm run dev
+```
 
-## React Compiler
+Open http://localhost:5173. With no settings the app runs on **mock data** (sample responses from `backend/api-samples`), so it works without a backend.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Use the real API
 
-## Expanding the ESLint configuration
+Create `frontend/.env.local` (never commit it):
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```
+VITE_API_URL=https://<your-api-id>.execute-api.<region>.amazonaws.com/<stage>
+```
+
+Restart `npm run dev`. All network calls live in `src/api.js`; the screens only call its functions.
+
+The deployed API needs a Cognito ID token (stored as `idToken` in localStorage). For the **local** API (`sam local` with `AUTH_MODE=dev`) set `VITE_DEV_USER_ID=<any id>` in `.env.local` instead, and the app sends it as an `X-User-Id` header.
+
+## Screens
+
+| Path | Screen |
+|---|---|
+| `/household` | Create a family ledger (shows an invite code) or join one with a code |
+| `/` | Record: type or paste entries |
+| `/live` | Live counting (Ishita): speak while envelopes are read |
+| `/ask` | "Kitna dena hai?" (Ishita) |
+| `/review/:sessionId` | Review: confirm who each envelope is from, fix amount or direction |
+| `/household-info` | Invite code to share, and the members of the household |
+| `/ledger` | All families with totals |
+| `/families/:id` | One family's history |
+
+Users without a household are sent to `/household` (`components/RequireHousehold.jsx`).
+
+## Folders
+
+```
+src/api.js            API client (mock data until VITE_API_URL is set)
+src/mocks/            sample API responses
+src/screens/          one file per screen
+src/components/       Layout, EntryCard, RequireHousehold
+src/features/live/    Ishita's live counting
+src/features/ask/     Ishita's ask screen
+public/               manifest, service worker, icons (installable app)
+```
+
+## Install on a phone (PWA)
+
+The service worker only runs in a production build:
+
+```
+npm run build
+npm run preview
+```
+
+Open the preview address on Android Chrome and choose "Install app". The API is never cached.
+
+## Checks
+
+```
+npm run lint
+npm run build
+```
