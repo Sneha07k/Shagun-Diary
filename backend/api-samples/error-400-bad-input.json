@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/entries/text",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    },
+    "body": {
+      "text": ""
+    }
+  },
+  "response": {
+    "status": 400,
+    "body": {
+      "error": "'text' is required"
+    }
+  }
+}
