@@ -106,3 +106,9 @@ body {
 .mini-btn { padding: 10px 14px; font: inherit; font-weight: 600; color: #fff; background: #b3261e; border: 0; border-radius: 10px; cursor: pointer; min-height: 44px; }
 .mini-btn.ghost { background: #f4efe9; color: #7a6a58; }
 .dir-toggle { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 0.8rem; color: #7a6a58; text-decoration: underline; cursor: pointer; }
+/* ---- Header, household info ---- */
+.app-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #e6d9c8; background: #fff; }
+.app-title { font-weight: 800; color: #b3261e; }
+.household-link { color: #7a6a58; text-decoration: none; font-size: 0.9rem; font-weight: 600; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid #f0e6d8; }
+.center-text { text-align: center; margin-top: 8px; }
