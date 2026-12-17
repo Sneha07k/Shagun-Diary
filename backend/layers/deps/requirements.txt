@@ -1,0 +1,4 @@
+# Runtime packages for every Lambda, built into a shared layer by `sam build`.
+# Keep in sync with backend/requirements.txt (boto3 is already in the Lambda runtime).
+indic-transliteration==2.3.117
+jellyfish==1.3.0
