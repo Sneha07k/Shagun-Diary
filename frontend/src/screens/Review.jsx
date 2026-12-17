@@ -18,6 +18,7 @@ export default function Review() {
   const navigate = useNavigate();
   const [session, setSession] = useState(null);
   const [choices, setChoices] = useState({});
+  const [edits, setEdits] = useState({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -47,7 +48,7 @@ export default function Review() {
   async function onConfirm() {
     setSaving(true);
     setError("");
-    const decisions = entries.map((e) => ({ index: e.index, ...choices[e.index] }));
+    const decisions = entries.map((e) => ({ index: e.index, ...choices[e.index], ...edits[e.index] }));
     try {
       await confirmSession(sessionId, decisions);
       navigate("/ledger");
@@ -69,6 +70,8 @@ export default function Review() {
           entry={e}
           choice={choices[e.index]}
           onChange={(c) => setChoices({ ...choices, [e.index]: c })}
+          edit={edits[e.index]}
+          onEdit={(patch) => setEdits({ ...edits, [e.index]: patch })}
         />
       ))}
 
