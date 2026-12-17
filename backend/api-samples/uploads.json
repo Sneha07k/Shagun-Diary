@@ -1,0 +1,35 @@
+{
+  "note": "Then PUT the audio file to upload.url with the given headers, and poll GET /sessions/{id} every 2-3 s until status is ready or failed.",
+  "request": {
+    "method": "POST",
+    "path": "/uploads",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    },
+    "body": {
+      "content_type": "audio/webm"
+    }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "session": {
+        "session_id": "ses_c97f85a0d04b",
+        "household_id": "hh_4e7b2aae4b94",
+        "source": "voice",
+        "status": "uploading",
+        "created_by": "4f1c2a9e-sneha-sub",
+        "created_at": "2026-12-17T12:08:44.829+00:00",
+        "entries": []
+      },
+      "upload": {
+        "url": "https://shagun-diary-audio-dev.s3.amazonaws.com/audio/hh_4e7b2aae4b94/ses_c97f85a0d04b.webm?AWSAccessKeyId=FOOBARKEY&Signature=l50IEVwRXfR58a6v0vtWIfabEl8%3D&content-type=audio%2Fwebm&Expires=1797509624",
+        "method": "PUT",
+        "headers": {
+          "Content-Type": "audio/webm"
+        },
+        "expires_in": 300
+      }
+    }
+  }
+}

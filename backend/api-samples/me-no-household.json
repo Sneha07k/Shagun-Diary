@@ -1,0 +1,18 @@
+{
+  "note": "First sign-in: household is null, so show 'create or join a household'.",
+  "request": {
+    "method": "GET",
+    "path": "/me",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "user_id": "4f1c2a9e-sneha-sub",
+      "email": "sneha@example.com",
+      "household": null
+    }
+  }
+}
