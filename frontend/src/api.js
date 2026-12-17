@@ -11,15 +11,21 @@ import entriesText from "./mocks/entries-text.json";
 // Set VITE_API_URL in frontend/.env.local to use the real API.
 // Leave it unset to use the mock files.
 const BASE = import.meta.env.VITE_API_URL;
+// Local API only (sam local with AUTH_MODE=dev): send this user id instead of a token.
+const DEV_USER = import.meta.env.VITE_DEV_USER_ID;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function authHeaders() {
+  const headers = { "Content-Type": "application/json" };
+  if (DEV_USER) headers["X-User-Id"] = DEV_USER;
+  else headers.Authorization = `Bearer ${localStorage.getItem("idToken")}`;
+  return headers;
+}
 
 async function request(path, options = {}) {
   const res = await fetch(BASE + path, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("idToken")}`,
-    },
+    headers: authHeaders(),
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
