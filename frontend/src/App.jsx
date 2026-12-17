@@ -3,6 +3,7 @@ import Layout from "./components/Layout";
 import RequireHousehold from "./components/RequireHousehold";
 import Login from "./screens/Login";
 import Household from "./screens/Household";
+import NotFound from "./screens/NotFound";
 import Record from "./screens/Record";
 import Review from "./screens/Review";
 import Ledger from "./screens/Ledger";
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="/families/:id" element={<FamilyDetail />} />
         </Route>
       </Route>
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
