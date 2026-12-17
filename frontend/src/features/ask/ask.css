@@ -26,6 +26,10 @@
   text-align: left;
 }
 
+/* Hindi keyboard toggle (keyboard styles live in ../live/hindiKeyboard.css). */
+.ask-form .hk-toggle { padding: 0 12px; border: 1px solid #b3261e; background: #fff; color: #b3261e; font-weight: 400; }
+.ask-form .hk-toggle.on { background: #b3261e; color: #fff; }
+
 .ask-error { color: #b3261e; font-size: 14px; }
 
 .ask-result { padding: 16px; background: #fff; border: 1px solid #e6d9c8; border-radius: 12px; }

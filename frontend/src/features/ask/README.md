@@ -6,7 +6,7 @@ offered as buttons to ask again.
 
 | File | What |
 |---|---|
-| `Ask.jsx` | The screen. |
+| `Ask.jsx` | The screen. The अ button opens the on-screen Hindi keyboard (`../live/HindiKeyboard.jsx`). |
 | `api.js` | `POST /ask`. Without `VITE_API_URL` it answers from `mock-ask.json`. |
 | `mock-ask.json` | Real responses from the backend's offline agent (`backend/src/agent`). |
 
