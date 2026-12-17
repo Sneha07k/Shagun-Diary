@@ -42,6 +42,7 @@ class Candidate:
     family_id: str
     score: float
     reasons: list[str] = field(default_factory=list)
+    conflicts: int = 0  # how many signals contradicted this family
 
 
 @dataclass

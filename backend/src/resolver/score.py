@@ -62,6 +62,7 @@ def alias_key(mention: Mention) -> str:
 
 def score_family(mention: Mention, family: Family) -> Candidate:
     score = 0.0
+    conflicts = 0
     reasons: list[str] = []
 
     if _present(mention.surname) and _present(family.surname):
@@ -74,6 +75,7 @@ def score_family(mention: Mention, family: Family) -> Candidate:
             reasons.append(f"similar surname ({family.surname})")
         else:
             score += SURNAME_CONFLICT
+            conflicts += 1
             reasons.append(f"different surname ({family.surname})")
 
     key = alias_key(mention)
@@ -88,6 +90,7 @@ def score_family(mention: Mention, family: Family) -> Candidate:
             reasons.append("first name matches")
         else:
             score += GIVEN_CONFLICT
+            conflicts += 1
             reasons.append(f"different first name ({', '.join(family.given_names)})")
 
     if _present(mention.locality) and _present(family.locality):
@@ -97,6 +100,7 @@ def score_family(mention: Mention, family: Family) -> Candidate:
             reasons.append(f"same locality ({known})")
         else:
             score += LOCALITY_CONFLICT
+            conflicts += 1
             reasons.append(f"different locality ({known})")
 
     if _present(mention.relation) and _present(family.relation):
@@ -105,6 +109,7 @@ def score_family(mention: Mention, family: Family) -> Candidate:
             reasons.append(f"same relation ({clean(family.relation)})")
         else:
             score += RELATION_CONFLICT
+            conflicts += 1
             reasons.append(f"different relation ({clean(family.relation)})")
 
     if _present(mention.linked_person) and _present(family.linked_to):
@@ -113,9 +118,10 @@ def score_family(mention: Mention, family: Family) -> Candidate:
             reasons.append(f"linked to {family.linked_to}")
         else:
             score += LINKED_CONFLICT
+            conflicts += 1
             reasons.append(f"linked to someone else ({family.linked_to})")
 
-    return Candidate(family_id=family.family_id, score=round(min(max(score, 0.0), 1.0), 2), reasons=reasons)
+    return Candidate(family_id=family.family_id, score=round(min(max(score, 0.0), 1.0), 2), reasons=reasons, conflicts=conflicts)
 
 
 def rank(mention: Mention, families: list[Family]) -> list[Candidate]:
