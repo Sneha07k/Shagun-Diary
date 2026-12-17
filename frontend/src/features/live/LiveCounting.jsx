@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { postEntriesText } from "./api";
+import { postEntriesText, postPhoto } from "./api";
+import { photoToJpegBase64 } from "./photo";
 import { addPhrase, flush, hasAmount } from "./splitEnvelopes";
 import { useSpeech } from "./useSpeech";
 import "./live.css";
@@ -32,12 +33,15 @@ export default function LiveCounting() {
   const pendingRef = useRef("");
   const nextId = useRef(1);
 
-  const send = useCallback(async (text) => {
+  // `request` lets photos share the same card flow; the card's text becomes what was read.
+  const send = useCallback(async (text, request = () => postEntriesText(text)) => {
     const id = nextId.current++;
-    setEnvelopes((list) => [{ id, text, status: "sending" }, ...list]);
+    setEnvelopes((list) => [{ id, text, request, status: "sending" }, ...list]);
     try {
-      const session = await postEntriesText(text);
-      setEnvelopes((list) => list.map((e) => (e.id === id ? { ...e, status: "ready", session } : e)));
+      const session = await request();
+      setEnvelopes((list) => list.map((e) => (
+        e.id === id ? { ...e, status: "ready", session, text: session.transcript || e.text } : e
+      )));
     } catch (err) {
       setEnvelopes((list) => list.map((e) => (e.id === id ? { ...e, status: "failed", error: err.message } : e)));
     }
@@ -70,13 +74,20 @@ export default function LiveCounting() {
 
   function retry(envelope) {
     setEnvelopes((list) => list.filter((e) => e.id !== envelope.id));
-    send(envelope.text);
+    send(envelope.text, envelope.request);
   }
 
   function addTyped(event) {
     event.preventDefault();
     if (typed.trim()) send(typed.trim());
     setTyped("");
+  }
+
+  async function addPhoto(event) {
+    const file = event.target.files?.[0];
+    event.target.value = ""; // allow picking the same photo again
+    if (!file) return;
+    send("📷 Reading photo…", async () => postPhoto(await photoToJpegBase64(file)));
   }
 
   const entries = envelopes.flatMap((e) => (e.session?.entries || []));
@@ -115,6 +126,10 @@ export default function LiveCounting() {
       <form className="live-type" onSubmit={addTyped}>
         <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Or type: Sunita bua 5100" />
         <button type="submit">Add</button>
+        <label className="live-photo" title="Photo of an envelope">
+          📷
+          <input type="file" accept="image/*" capture="environment" onChange={addPhoto} hidden />
+        </label>
       </form>
 
       <ul className="live-list">
