@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import Layout from "./components/Layout";
 import Login from "./screens/Login";
 import Record from "./screens/Record";
 import Review from "./screens/Review";
@@ -8,11 +9,13 @@ import FamilyDetail from "./screens/FamilyDetail";
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Record />} />
       <Route path="/login" element={<Login />} />
-      <Route path="/review/:sessionId" element={<Review />} />
-      <Route path="/ledger" element={<Ledger />} />
-      <Route path="/families/:id" element={<FamilyDetail />} />
+      <Route element={<Layout />}>
+        <Route path="/" element={<Record />} />
+        <Route path="/review/:sessionId" element={<Review />} />
+        <Route path="/ledger" element={<Ledger />} />
+        <Route path="/families/:id" element={<FamilyDetail />} />
+      </Route>
     </Routes>
   );
 }
