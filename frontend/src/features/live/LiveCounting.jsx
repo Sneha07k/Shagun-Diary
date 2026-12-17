@@ -125,11 +125,6 @@ export default function LiveCounting() {
     submitTyped();
   }
 
-  // Hindi keyboard: a whole word gets a space before and after, so names stay separate.
-  function typeWord(word) {
-    setTyped((text) => `${text && !text.endsWith(" ") ? `${text} ` : text}${word} `);
-  }
-
   async function addPhoto(event) {
     const file = event.target.files?.[0];
     event.target.value = ""; // allow picking the same photo again
@@ -185,7 +180,7 @@ export default function LiveCounting() {
         <button type="submit">Add</button>
         <button
           type="button"
-          className={`live-photo ${hindiKeys ? "on" : ""}`}
+          className={`hk-toggle ${hindiKeys ? "on" : ""}`}
           onClick={() => setHindiKeys((open) => !open)}
           title="Hindi keyboard"
           aria-pressed={hindiKeys}
@@ -197,14 +192,7 @@ export default function LiveCounting() {
           <input type="file" accept="image/*" capture="environment" onChange={addPhoto} hidden />
         </label>
       </form>
-      {hindiKeys && (
-        <HindiKeyboard
-          onType={(text) => setTyped((current) => current + text)}
-          onWord={typeWord}
-          onBackspace={() => setTyped((current) => current.slice(0, -1))}
-          onDone={submitTyped}
-        />
-      )}
+      {hindiKeys && <HindiKeyboard value={typed} onChange={setTyped} onDone={submitTyped} />}
 
       <ul className="live-list">
         {envelopes.map((envelope) => (

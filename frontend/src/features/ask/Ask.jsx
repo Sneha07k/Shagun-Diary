@@ -1,4 +1,5 @@
 import { useState } from "react";
+import HindiKeyboard from "../live/HindiKeyboard";
 import { ask } from "./api";
 import "./ask.css";
 
@@ -13,6 +14,7 @@ export default function Ask() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [hindiKeys, setHindiKeys] = useState(false);
 
   async function submit(text) {
     if (!text.trim() || loading) return;
@@ -40,11 +42,22 @@ export default function Ask() {
         <input
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Sharma ji Rohini wale ko kitna dena hai?"
+          placeholder={hindiKeys ? "सुनीता बुआ को कितना देना है?" : "Sharma ji Rohini wale ko kitna dena hai?"}
           maxLength={500}
+          inputMode={hindiKeys ? "none" : undefined} // keep the phone's own keyboard away while ours is open
         />
         <button type="submit" disabled={loading}>{loading ? "…" : "Ask"}</button>
+        <button
+          type="button"
+          className={`hk-toggle ${hindiKeys ? "on" : ""}`}
+          onClick={() => setHindiKeys((open) => !open)}
+          title="Hindi keyboard"
+          aria-pressed={hindiKeys}
+        >
+          अ
+        </button>
       </form>
+      {hindiKeys && <HindiKeyboard value={question} onChange={setQuestion} onDone={() => submit(question)} doneLabel="Ask" />}
 
       {!result && !loading && (
         <div className="ask-chips">
