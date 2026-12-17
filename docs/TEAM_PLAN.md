@@ -68,6 +68,7 @@ backend/tests/test_handlers_*.py, test_storage.py
 - REST API: `/uploads`, `/entries/text`, `/sessions/{id}`, `/sessions/{id}/confirm`, `/families`, `/families/{id}`, `/families/merge`
 - **Cognito** login + **shared household** (layer +2): several users in one household, safe concurrent saves (DynamoDB conditional writes)
 - Deploys the backend; AWS Budgets alert
+- **AWS account admin:** creates an IAM user + CLI access key for each teammate (Sneha: Bedrock · Ishita: Bedrock + Transcribe · Tanishka: Amplify), shares keys privately (never in the group chat or repo), and removes them after judging
 
 **Starts with:** stub versions of `extract_entries` / `resolve` that return fixed data, so she isn't blocked by Sneha.
 
@@ -193,7 +194,7 @@ Keep the right lines, delete the markers, then `git add <file>` and `git commit`
 | Person | Tasks | Example commits |
 |---|---|---|
 | **Sneha** | Create repo, collaborators, branch protection · normaliser ✅ · `score.py` | `feat(resolver): name normalisation…`, `feat(resolver): candidate scoring with reasons` |
-| **Samidha** | Install AWS CLI + SAM CLI · AWS account + **Bedrock model access request** · SAM hello-world deployed · DynamoDB tables | `chore(infra): SAM template with hello API`, `feat(infra): DynamoDB tables` |
+| **Samidha** | Install AWS CLI + SAM CLI · AWS account + **Bedrock model access request** · **IAM users for the team** · SAM hello-world deployed · DynamoDB tables | `chore(infra): SAM template with hello API`, `feat(infra): DynamoDB tables` |
 | **Tanishka** | Vite + React scaffold · routing + mobile layout · mock data · Record screen UI | `chore(ui): scaffold Vite React app`, `feat(ui): record screen layout` |
 | **Ishita** | Test Transcribe on 3 real Hinglish voice notes (console) · Strands Agents hello-world locally | `spike(agent): Strands agent hello world`, `docs(agent): Transcribe Hinglish test results` |
 

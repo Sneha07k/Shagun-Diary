@@ -36,6 +36,19 @@ def test_unknown_family_is_new():
     assert result.candidates == []
 
 
+def test_weak_but_uncontradicted_match_is_offered():
+    # One clue only, but nothing contradicts it: show "Is this Rakesh Sharma?"
+    result = resolve(mention(given_name="Rakesh"), LEDGER)
+    assert result.decision == "ask_user"
+    assert result.candidates[0].family_id == "fam_rakesh"
+
+
+def test_weak_and_contradicted_match_is_new():
+    # Same surname and locality, but a different first name: a new Sharma in Rohini
+    result = resolve(mention(given_name="Suresh", surname="Sharma", locality="Rohini"), LEDGER)
+    assert result.decision == "new_family"
+
+
 def test_empty_ledger_is_new():
     assert resolve(mention(surname="Sharma"), []).decision == "new_family"
 

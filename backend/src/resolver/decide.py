@@ -17,7 +17,13 @@ ASK_USER = 0.50    # below this, nothing is plausible enough to suggest as the a
 
 def resolve(mention: Mention, families: list[Family]) -> MatchResult:
     candidates = rank(mention, families)
-    if not candidates or candidates[0].score < ASK_USER:
+    if not candidates:
+        return MatchResult(decision="new_family", candidates=[])
+
+    # A weak but uncontradicted match ("Rakesh uncle" → Rakesh Sharma) is worth
+    # asking about; only weak *and* contradicted ones mean "probably someone new".
+    plausible = candidates[0].score >= ASK_USER or candidates[0].conflicts == 0
+    if not plausible:
         # Weak candidates are still returned so the review screen can offer them.
         return MatchResult(decision="new_family", candidates=candidates)
 
