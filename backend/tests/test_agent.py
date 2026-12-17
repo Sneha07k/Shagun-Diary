@@ -113,3 +113,10 @@ def test_ask_handler_offline(ledger, monkeypatch):
 
     too_long = ask.handler({"body": json.dumps({"question": "x" * 501})})
     assert too_long["statusCode"] == 400
+
+
+def test_eval_offline_never_gives_wrong_advice():
+    from agent.eval.__main__ import evaluate, summary
+
+    s = summary(evaluate(answer_offline))
+    assert s["wrong_advice_rate"] == 0.0, s["counts"]
