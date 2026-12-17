@@ -1,0 +1,75 @@
+{
+  "note": "entries are newest first. balance = total_received - total_given.",
+  "request": {
+    "method": "GET",
+    "path": "/families/fam_rakesh0001",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "family_id": "fam_rakesh0001",
+      "display_name": "Rakesh Sharma",
+      "surname": "Sharma",
+      "given_names": [
+        "Rakesh"
+      ],
+      "aliases": [
+        "s=SARMA l=rohini",
+        "g=RAKES s=SARMA l=rohini"
+      ],
+      "locality": "Rohini",
+      "relation": "papa ke office wale",
+      "linked_to": null,
+      "version": 3,
+      "updated_at": "2026-12-17T12:08:44.660+00:00",
+      "total_received": 7200,
+      "total_given": 1100,
+      "balance": 6100,
+      "entry_count": 3,
+      "last_entry_at": "2026-12-17T12:08:44.668+00:00",
+      "entries": [
+        {
+          "family_id": "fam_rakesh0001",
+          "family_name": "Rakesh Sharma",
+          "direction": "received",
+          "amount": 5100,
+          "items": [],
+          "raw_text": "Rakesh Sharma ji Rohini se, paanch hazaar ek sau",
+          "session_id": "ses_f84a9b98967d",
+          "entry_id": "ent_1ab8c656caba",
+          "created_by": "4f1c2a9e-sneha-sub",
+          "created_at": "2026-12-17T12:08:44.668+00:00"
+        },
+        {
+          "family_id": "fam_rakesh0001",
+          "family_name": "Rakesh Sharma",
+          "direction": "received",
+          "amount": 2100,
+          "items": [
+            "mithai"
+          ],
+          "raw_text": "Sharma ji Rohini wale, ikkis sau aur mithai ka dabba",
+          "session_id": "ses_f84a9b98967d",
+          "entry_id": "ent_f808f7826975",
+          "created_by": "4f1c2a9e-sneha-sub",
+          "created_at": "2026-12-17T12:08:44.593+00:00"
+        },
+        {
+          "family_id": "fam_rakesh0001",
+          "family_name": "Rakesh Sharma",
+          "direction": "given",
+          "amount": 1100,
+          "items": [],
+          "raw_text": "Rakesh ji ke bete ki shaadi, 1100 diye",
+          "session_id": "ses_earlier00001",
+          "entry_id": "ent_760022729985",
+          "created_by": "4f1c2a9e-sneha-sub",
+          "created_at": "2026-12-17T12:08:44.480+00:00"
+        }
+      ]
+    }
+  }
+}

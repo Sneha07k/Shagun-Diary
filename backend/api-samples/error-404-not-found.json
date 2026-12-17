@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/sessions/ses_doesnotexist",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    }
+  },
+  "response": {
+    "status": 404,
+    "body": {
+      "error": "session ses_doesnotexist not found"
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "note": "Returns the session already processed (status 'ready' or 'failed'). Each entry: mention + decision + candidates. auto_link entries have suggested_family_id.",
+  "request": {
+    "method": "POST",
+    "path": "/entries/text",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    },
+    "body": {
+      "text": "Sharma ji Rohini wale, ikkis sau aur mithai ka dabba. Sharma uncle, gyarah sau. Sunita bua, ikyavan sau. Pinky ke sasural wale, do hazaar ek sau. Rakesh Sharma ji Rohini se, paanch hazaar ek sau."
+    }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "session_id": "ses_f84a9b98967d",
+      "household_id": "hh_4e7b2aae4b94",
+      "source": "text",
+      "status": "ready",
+      "created_by": "4f1c2a9e-sneha-sub",
+      "created_at": "2026-12-17T12:08:44.490+00:00",
+      "updated_at": "2026-12-17T12:08:44.507+00:00",
+      "transcript": "Sharma ji Rohini wale, ikkis sau aur mithai ka dabba. Sharma uncle, gyarah sau. Sunita bua, ikyavan sau. Pinky ke sasural wale, do hazaar ek sau. Rakesh Sharma ji Rohini se, paanch hazaar ek sau.",
+      "entries": [
+        {
+          "index": 0,
+          "mention": {
+            "raw_text": "Sharma ji Rohini wale, ikkis sau aur mithai ka dabba",
+            "direction": "received",
+            "given_name": null,
+            "surname": "Sharma",
+            "locality": "Rohini",
+            "relation": null,
+            "linked_person": null,
+            "amount": 2100,
+            "items": [
+              "mithai ka dabba"
+            ],
+            "needs_review": false
+          },
+          "decision": "ask_user",
+          "candidates": [
+            {
+              "family_id": "fam_rakesh0001",
+              "score": 0.7,
+              "reasons": [
+                "same surname",
+                "same locality (rohini)"
+              ],
+              "conflicts": 0,
+              "display_name": "Rakesh Sharma",
+              "locality": "Rohini",
+              "relation": "papa ke office wale"
+            },
+            {
+              "family_id": "fam_sunil00002",
+              "score": 0.1,
+              "reasons": [
+                "same surname",
+                "different locality (dwarka)"
+              ],
+              "conflicts": 1,
+              "display_name": "Sunil Sharma",
+              "locality": "Dwarka",
+              "relation": "padosi"
+            }
+          ],
+          "suggested_family_id": null
+        },
+        {
+          "index": 1,
+          "mention": {
+            "raw_text": "Sharma uncle, gyarah sau",
+            "direction": "received",
+            "given_name": null,
+            "surname": "Sharma",
+            "locality": null,
+            "relation": "uncle",
+            "linked_person": null,
+            "amount": 1100,
+            "items": [],
+            "needs_review": false
+          },
+          "decision": "new_family",
+          "candidates": [
+            {
+              "family_id": "fam_rakesh0001",
+              "score": 0.35,
+              "reasons": [
+                "same surname",
+                "different relation (papa ke office wale)"
+              ],
+              "conflicts": 1,
+              "display_name": "Rakesh Sharma",
+              "locality": "Rohini",
+              "relation": "papa ke office wale"
+            },
+            {
+              "family_id": "fam_sunil00002",
+              "score": 0.35,
+              "reasons": [
+                "same surname",
+                "different relation (padosi)"
+              ],
+              "conflicts": 1,
+              "display_name": "Sunil Sharma",
+              "locality": "Dwarka",
+              "relation": "padosi"
+            }
+          ],
+          "suggested_family_id": null
+        },
+        {
+          "index": 2,
+          "mention": {
+            "raw_text": "Sunita bua, ikyavan sau",
+            "direction": "received",
+            "given_name": "Sunita",
+            "surname": null,
+            "locality": null,
+            "relation": "bua",
+            "linked_person": null,
+            "amount": 5100,
+            "items": [],
+            "needs_review": false
+          },
+          "decision": "ask_user",
+          "candidates": [
+            {
+              "family_id": "fam_sunita0003",
+              "score": 0.5,
+              "reasons": [
+                "first name matches",
+                "same relation (bua)"
+              ],
+              "conflicts": 0,
+              "display_name": "Sunita Bua",
+              "locality": "Meerut",
+              "relation": "bua"
+            }
+          ],
+          "suggested_family_id": null
+        },
+        {
+          "index": 3,
+          "mention": {
+            "raw_text": "Pinky ke sasural wale, do hazaar ek sau",
+            "direction": "received",
+            "given_name": null,
+            "surname": null,
+            "locality": null,
+            "relation": "sasural wale",
+            "linked_person": "Pinky",
+            "amount": 2100,
+            "items": [],
+            "needs_review": false
+          },
+          "decision": "new_family",
+          "candidates": [],
+          "suggested_family_id": null
+        },
+        {
+          "index": 4,
+          "mention": {
+            "raw_text": "Rakesh Sharma ji Rohini se, paanch hazaar ek sau",
+            "direction": "received",
+            "given_name": "Rakesh",
+            "surname": "Sharma",
+            "locality": "Rohini",
+            "relation": null,
+            "linked_person": null,
+            "amount": 5100,
+            "items": [],
+            "needs_review": false
+          },
+          "decision": "auto_link",
+          "candidates": [
+            {
+              "family_id": "fam_rakesh0001",
+              "score": 1.0,
+              "reasons": [
+                "same surname",
+                "first name matches",
+                "same locality (rohini)"
+              ],
+              "conflicts": 0,
+              "display_name": "Rakesh Sharma",
+              "locality": "Rohini",
+              "relation": "papa ke office wale"
+            }
+          ],
+          "suggested_family_id": "fam_rakesh0001"
+        }
+      ]
+    }
+  }
+}
