@@ -75,3 +75,19 @@ body {
 .confirm-btn { width: 100%; padding: 16px; font: inherit; font-weight: 700; color: #fff; background: #b3261e; border: 0; border-radius: 12px; cursor: pointer; }
 .confirm-btn:disabled { background: #cbbfb1; cursor: not-allowed; }
 .error { color: #b3261e; margin-top: 8px; }
+/* ---- Record, Ledger, Family detail ---- */
+.text-input { width: 100%; margin-top: 12px; padding: 12px; font: inherit; border: 2px solid #e6d9c8; border-radius: 10px; background: #fff; resize: vertical; }
+.text-input:focus { outline: none; border-color: #b3261e; }
+.link-btn { display: inline-block; background: none; border: 0; padding: 12px 0; font: inherit; font-weight: 600; color: #b3261e; cursor: pointer; text-decoration: none; }
+.back-link { display: inline-block; padding: 4px 0 8px; color: #b3261e; text-decoration: none; font-weight: 600; }
+.section-title { font-size: 1.05rem; margin: 18px 0 8px; }
+.balance-note { margin: 10px 0 4px; }
+
+.stat-row { display: flex; gap: 10px; margin: 12px 0; }
+.stat { flex: 1; background: #fff; border: 1px solid #e6d9c8; border-radius: 12px; padding: 12px; }
+.stat-label { display: block; font-size: 0.8rem; color: #7a6a58; }
+.stat-value { display: block; font-size: 1.2rem; font-weight: 700; }
+
+.family-card { display: block; text-decoration: none; color: inherit; border: 1px solid #e6d9c8; border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fff; min-height: 52px; }
+.family-card:active { background: #fdf1ef; }
+.family-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: #7a6a58; }
