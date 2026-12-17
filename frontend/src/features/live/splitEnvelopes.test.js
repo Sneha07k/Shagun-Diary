@@ -52,3 +52,21 @@ test("flush sends whatever is left, and nothing when empty", () => {
   assert.deepEqual(flush("Sunita bua 5100 "), { pending: "", done: ["Sunita bua 5100"] });
   assert.deepEqual(flush(""), { pending: "", done: [] });
 });
+
+test("'agla' inside one long phrase still splits (Chrome often sends it that way)", () => {
+  // Heard in the Hinglish speech test, Hindi mode
+  const { pending, done } = speak("सुनीता बुआ 5100 अगला गुप्तांगल द्वारका से 1100");
+  assert.deepEqual(done, ["सुनीता बुआ 5100"]);
+  assert.equal(pending, "गुप्तांगल द्वारका से 1100");
+});
+
+test("'next' / 'agla' mid-phrase works in Latin script and repeatedly", () => {
+  const { pending, done } = speak("Mehta ji sirf mithai agla Sunita bua 5100 next Gupta uncle 1100");
+  assert.deepEqual(done, ["Mehta ji sirf mithai", "Sunita bua 5100"]);
+  assert.equal(pending, "Gupta uncle 1100");
+});
+
+test("words that only contain 'agla' don't split", () => {
+  const { done } = speak("Aglawal ji 2100");
+  assert.deepEqual(done, []);
+});
