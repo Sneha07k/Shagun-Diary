@@ -1,0 +1,16 @@
+{
+  "note": "Made-up household for trying the agent locally. Not real people.",
+  "families": [
+    {"family_id": "fam_rakesh", "display_name": "Rakesh Sharma", "surname": "Sharma", "given_names": ["Rakesh"], "locality": "Rohini", "relation": "papa ke office wale"},
+    {"family_id": "fam_sunil", "display_name": "Sunil Sharma", "surname": "Sharma", "given_names": ["Sunil"], "locality": "Dwarka", "relation": "padosi"},
+    {"family_id": "fam_bua", "display_name": "Sunita Bua", "given_names": ["Sunita"], "locality": "Meerut", "relation": "bua"},
+    {"family_id": "fam_mehta", "display_name": "Mehta ji", "surname": "Mehta", "locality": "Rohini", "relation": "padosi"}
+  ],
+  "entries": [
+    {"entry_id": "ent_1", "family_id": "fam_rakesh", "direction": "received", "amount": 1100, "items": [], "created_at": "2024-02-10T18:00:00+00:00"},
+    {"entry_id": "ent_2", "family_id": "fam_rakesh", "direction": "given", "amount": 2100, "items": [], "created_at": "2025-01-15T18:00:00+00:00"},
+    {"entry_id": "ent_3", "family_id": "fam_rakesh", "direction": "received", "amount": 2000, "items": ["mithai"], "created_at": "2025-11-20T18:00:00+00:00"},
+    {"entry_id": "ent_4", "family_id": "fam_sunil", "direction": "received", "amount": 1100, "items": [], "created_at": "2025-11-20T18:05:00+00:00"},
+    {"entry_id": "ent_5", "family_id": "fam_bua", "direction": "received", "amount": 5100, "items": ["saree"], "created_at": "2025-11-20T18:10:00+00:00"}
+  ]
+}
