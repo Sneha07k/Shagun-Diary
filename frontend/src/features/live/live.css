@@ -35,6 +35,8 @@
 .live-mic.on { background: #2b2118; }
 
 .live-warn { color: #b3261e; font-size: 14px; margin-bottom: 12px; }
+.live-mic-status { margin: -4px 0 12px; font-size: 14px; color: #7a6a58; }
+.live-mic-status.ready { color: #b3261e; font-weight: 600; }
 
 .live-now {
   padding: 12px;
@@ -93,3 +95,4 @@
 
 .live-debug { margin-top: 16px; font-size: 13px; color: #7a6a58; }
 .live-debug ol { padding-left: 20px; margin-top: 6px; }
+.live-draft { display: block; color: #a8957f; }

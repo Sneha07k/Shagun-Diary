@@ -1,4 +1,5 @@
-# Speech recognition on Hinglish: test results (owner: Ishita)
+PS C:\Users\ishita shinghari\OneDrive\Desktop\AWS-Project\Shagun-Diary> git checkout main
+Deletion of directory 'frontend/public/icons' failed. Should I try again? (y/n) # Speech recognition on Hinglish: test results (owner: Ishita)
 
 **Question for the team:** can the browser's speech recognition turn spoken shagun envelopes
 into text that `extract_entries()` can use, and should live counting use Hindi or English (India)?
@@ -34,6 +35,29 @@ Paste the text exactly as heard. ✅ / ❌ = did it get that part right?
 | 3 | Hindi | | | | | | |
 | 3 | English (India) | | | | | | |
 
+## Findings so far (17 Dec, Chrome on laptop, Ishita)
+
+Observed, not yet a full table:
+
+| What was said | Hindi mode heard | English (India) mode heard |
+|---|---|---|
+| Sharma ji Rohini wale, ikkis sau aur ek mithai ka dabba | शर्मा जी रोहिणी वाले 2100 और एक मिठाई का डब्बा ✅ | — |
+| Sunita bua paanch hazaar ek sau … Gupta uncle Dwarka se eleven hundred | सुनीता बुआ **50100** … 1100 (once); 5100 on other tries · "Gupta uncle" → गुप्तांगल | — |
+| Sharma ji from Rohini gave 2100 with a sweet box | — | "From rohini gave 2100 with a sweet box" (**name lost at the start**) |
+| Sunita auntie gave 1100 | — | "Sunita **anti** gave 1100" |
+| Mama ji from Chandigarh gave 1 lakh 51 thousand | — | "**Mavaji** from Chandigarh gave 1,51,000" ✅ amount |
+| Kamla mausi gave 21 thousand | — | "From **Lily** gave **11,000**" (name and amount wrong) |
+| (various) | — | "51 000", "1 lakh 51 000" (spaces / lakh in digits) |
+
+- **Names:** Hindi mode got Indian names and relations right far more often. English mode mishears
+  them (anti, Mavaji, Lily) and sometimes drops the first words.
+- **Amounts:** both mostly right, but both made errors: Hindi 5100 → 50100 (caught by the
+  "did you mean?" check), English 21,000 → 11,000 (looks normal, so only Review catches it).
+- **Splitting:** Chrome often hears several envelopes as one phrase; saying "agla" / "next" splits them.
+- **App changes made from these results:** split on "agla" mid-sentence; ask before sending
+  50100 / "5000 100"; read "1 lakh 51 000"; English full stops and "then"; "Listening, speak now"
+  indicator so the first words aren't lost.
+
 ## Findings
 
 - Which language got more names / amounts right:
@@ -43,4 +67,4 @@ Paste the text exactly as heard. ✅ / ❌ = did it get that part right?
 
 ## Decision
 
-Live counting defaults to: `<Hindi / English (India)>` because ...
+Live counting defaults to: **Hindi** (proposed), because it heard Indian names and relations far better (see above). English (India) stays as an option.
