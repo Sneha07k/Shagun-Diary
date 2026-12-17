@@ -20,6 +20,7 @@ class Mention:
     linked_person: Optional[str] = None
     amount: Optional[int] = None
     items: list[str] = field(default_factory=list)
+    needs_review: bool = False  # extraction wasn't sure; the user should check this entry
 
 
 @dataclass

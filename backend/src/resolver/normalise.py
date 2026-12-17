@@ -19,11 +19,59 @@ LOCALITY_FILLERS = {"wale", "wala", "wali", "vale", "vala", "vali", "se", "ke", 
 
 _DEVANAGARI = re.compile(r"[ऀ-ॿ]+")
 _CONSONANT = re.compile(r"[क-हक़-य़]")
+_MATRA = re.compile(r"[ा-ौॢॣ]")
+_VOWEL = re.compile(r"[ऄ-औ]")
 _NUKTA = "़"
+_VIRAMA = "्"
+
+
+def _delete_medial_schwas(word: str) -> str:
+    """Mark unpronounced inherent vowels with a virama: छाबड़ा → छाब्ड़ा ("chhabra").
+
+    Ohala's rule: a consonant's inherent "a" is silent when it follows a vowel
+    and precedes a consonant that carries a vowel. Never applies to the first
+    or last consonant of the word (the last one is handled separately).
+    """
+    # Each consonant unit: (start, end, vowel) where vowel is "matra", "virama" or "inherent"
+    units = []
+    i = 0
+    while i < len(word):
+        if _CONSONANT.fullmatch(word[i]):
+            end = i + 2 if word[i + 1:i + 2] == _NUKTA else i + 1
+            nxt = word[end:end + 1]
+            vowel = "matra" if _MATRA.fullmatch(nxt or " ") else "virama" if nxt == _VIRAMA else "inherent"
+            units.append((i, end, vowel))
+            i = end
+        else:
+            i += 1
+
+    silent = set()
+    for n, (start, end, vowel) in enumerate(units[1:-1], start=1):
+        if vowel != "inherent":
+            continue
+        before = word[start - 1]
+        prev_open = (
+            _MATRA.fullmatch(before) or _VOWEL.fullmatch(before)
+            or (units[n - 1][1] == start and units[n - 1][2] == "inherent" and n - 1 not in silent)
+        )
+        nxt = units[n + 1]
+        next_voiced = nxt[0] == end and (nxt[2] == "matra" or (nxt[2] == "inherent" and n + 1 < len(units) - 1))
+        if prev_open and next_voiced:
+            silent.add(n)
+
+    for n in sorted(silent, reverse=True):
+        end = units[n][1]
+        word = word[:end] + _VIRAMA + word[end:]
+    return word
 
 
 def _devanagari_word_to_latin(word: str) -> str:
-    latin = sanscript.transliterate(word, sanscript.DEVANAGARI, sanscript.IAST)
+    word = _delete_medial_schwas(word)
+    # Nasal marks are spelled "n" in everyday Hindi: पांच/पाँच → "paanch", चंद → "chand"
+    word = word.replace("ँ", "ं")
+    latin = sanscript.transliterate(word, sanscript.DEVANAGARI, sanscript.IAST).replace("ṃ", "n")
+    # IAST writes च as "c" and छ as "ch"; everyday spelling is "ch" and "chh"
+    latin = latin.replace("ch", "\0").replace("c", "ch").replace("\0", "chh")
     # Hindi drops the inherent final vowel: राकेश is "rakesh", not "rakesha".
     last = word[-2] if word.endswith(_NUKTA) and len(word) > 1 else word[-1]
     if _CONSONANT.fullmatch(last) and latin.endswith("a"):

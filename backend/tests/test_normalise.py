@@ -8,8 +8,25 @@ from resolver.normalise import clean, normalise_locality, phonetic_key, strip_ho
     ("राकेश", "rakes"),
     ("गुप्ता", "gupta"),
     ("अग्रवाल", "agraval"),
+    ("चंद", "chand"),
+    ("पाँच", "panch"),
+    ("छाबड़ा", "chhabra"),
 ])
 def test_devanagari_drops_inherent_final_vowel(devanagari, latin):
+    assert to_latin(devanagari) == latin
+
+
+@pytest.mark.parametrize("devanagari, latin", [
+    ("कमला", "kamla"),
+    ("सचदेवा", "sachdeva"),
+    ("भटनागर", "bhatnagar"),
+    # Must NOT drop the vowel here:
+    ("संजय", "sanjay"),     # syllable before is closed by the nasal
+    ("समझ", "samajh"),      # next consonant is word-final (its own vowel is silent)
+    ("राघव", "raghav"),
+    ("सुनीता", "sunita"),
+])
+def test_devanagari_medial_schwa_deletion(devanagari, latin):
     assert to_latin(devanagari) == latin
 
 

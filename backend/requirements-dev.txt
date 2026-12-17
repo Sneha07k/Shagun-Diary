@@ -1,2 +1,3 @@
 -r requirements.txt
 pytest==9.2.0
+boto3  # provided by the Lambda runtime; needed locally to call Bedrock
