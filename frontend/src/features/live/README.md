@@ -14,7 +14,8 @@ Transcribe: Transcribe needs the AWS paid plan. Other browsers get a type-it-in 
 | `LiveCounting.jsx` | The screen. |
 | `splitEnvelopes.js` | When is an envelope finished? Once it has an amount and the next phrase starts something new (not "aur mithai"), after 2.5 s of silence, or when you say "agla" / "next". |
 | `useSpeech.js` | Speech recognition hook; restarts after Chrome's silence timeout. |
-| `api.js` | `POST /entries/text`. Without `VITE_API_URL` it returns mock sessions. |
+| `api.js` | `POST /entries/text` and `POST /photo`. Without `VITE_API_URL` it returns mock sessions. |
+| `photo.js` | 📷 button: shrinks the photo to ≤1600 px JPEG in the browser, then `POST /photo`. The card shows what was read. |
 | `preview.html` | Dev-only page with the live and ask screens, until they are in the app's navigation. |
 
 ## Try it

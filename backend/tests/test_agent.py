@@ -6,6 +6,7 @@ from agent import tools
 from agent.__main__ import sample_ledger
 from agent.offline import answer_offline, rupees
 from agent.suggest import round_to_shagun, suggest_amount
+from conftest_aws import aws_env, call, store  # noqa: F401 - pytest fixtures
 
 
 @pytest.fixture
@@ -120,3 +121,22 @@ def test_eval_offline_never_gives_wrong_advice():
 
     s = summary(evaluate(answer_offline))
     assert s["wrong_advice_rate"] == 0.0, s["counts"]
+
+
+def test_ask_against_real_store_after_a_counting_night(store, monkeypatch):  # noqa: F811 - conftest_aws fixture
+    """Envelopes saved through Samidha's API, then /ask reads them back via StoreLedger."""
+    from handlers import ask, entries_text, households, sessions
+
+    monkeypatch.setenv("FAKE_AGENT", "1")
+    assert call(households.create, "user-a", {"name": "Joshi parivar"})[0] == 201
+    status, session = call(entries_text.handler, "user-a", {"text": "Rakesh Sharma 2000. Sunita Bua 5100"})
+    assert status == 201
+    decisions = [{"index": 0, "action": "new"}, {"index": 1, "action": "new"}]
+    assert call(sessions.confirm, "user-a", {"decisions": decisions}, {"id": session["session_id"]})[0] == 200
+
+    status, body = call(ask.handler, "user-a", {"question": "Rakesh Sharma ko kitna dena hai?"})
+    assert status == 200, body
+    assert body["suggested_amount"] == 2100 and body["family"]["display_name"] == "Rakesh Sharma"
+    assert [s["amount"] for s in body["sources"]] == [2000]
+
+    assert call(ask.handler, "user-a", {"question": "Kapoor ji ko kitna?"})[1]["suggested_amount"] is None
