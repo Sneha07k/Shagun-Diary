@@ -1,7 +1,7 @@
 // Run: node --test "src/features/**/*.test.js"
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkAmount } from "./amountCheck.js";
+import { checkAmount, findMisheard, withAmount } from "./amountCheck.js";
 
 test("glued thousand + hundred is flagged with the likely amount", () => {
   assert.deepEqual(checkAmount(50100), { suggestion: 5100 }); // heard in the Hinglish speech test
@@ -18,4 +18,18 @@ test("usual shagun amounts pass", () => {
     assert.equal(checkAmount(amount), null, String(amount));
   }
   assert.equal(checkAmount(null), null);
+});
+
+test("finds a misheard amount in what was said, and swaps in the fix", () => {
+  const said = "सुनीता बुआ 50100";
+  const misheard = findMisheard(said);
+  assert.deepEqual(misheard, { heard: 50100, token: "50100", suggestion: 5100 });
+  assert.equal(withAmount(said, misheard.token, misheard.suggestion), "सुनीता बुआ 5100");
+  assert.deepEqual(findMisheard("Sunita bua 50,100").heard, 50100);
+});
+
+test("nothing to ask about for normal envelopes", () => {
+  assert.equal(findMisheard("Sharma ji Rohini wale 2100 aur mithai"), null);
+  assert.equal(findMisheard("Mama ji 11000"), null);
+  assert.equal(findMisheard("Mehta ji sirf mithai"), null);
 });

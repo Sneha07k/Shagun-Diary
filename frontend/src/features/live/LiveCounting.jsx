@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { checkAmount } from "./amountCheck";
+import { checkAmount, findMisheard, withAmount } from "./amountCheck";
 import { postEntriesText, postPhoto } from "./api";
 import { photoToJpegBase64 } from "./photo";
 import { addPhrase, flush, hasAmount } from "./splitEnvelopes";
@@ -19,6 +19,10 @@ function who(mention) {
   return name || mention.relation || mention.raw_text;
 }
 
+function rupees(amount) {
+  return `₹${amount.toLocaleString("en-IN")}`;
+}
+
 function matchLabel(entry) {
   if (entry.decision === "auto_link") return `✓ ${entry.candidates[0]?.display_name}`;
   if (entry.decision === "ask_user") return "Which one?";
@@ -34,10 +38,15 @@ export default function LiveCounting() {
   const pendingRef = useRef("");
   const nextId = useRef(1);
 
-  // `request` lets photos share the same card flow; the card's text becomes what was read.
-  const send = useCallback(async (text, request = () => postEntriesText(text)) => {
-    const id = nextId.current++;
-    setEnvelopes((list) => [{ id, text, request, status: "sending" }, ...list]);
+  // Options, not positional arguments, so callbacks like forEach can't fill them by accident.
+  // `request` lets photos share the card flow; `id` replaces an existing card in place;
+  // `confirmed` means the user already approved an unusual amount.
+  const send = useCallback(async (text, { request = () => postEntriesText(text), id = nextId.current++,
+    confirmed = false } = {}) => {
+    const card = { id, text, request, confirmed, status: "sending" };
+    setEnvelopes((list) => (list.some((e) => e.id === id)
+      ? list.map((e) => (e.id === id ? card : e))
+      : [card, ...list]));
     try {
       const session = await request();
       setEnvelopes((list) => list.map((e) => (
@@ -48,11 +57,18 @@ export default function LiveCounting() {
     }
   }, []);
 
+  // An amount that looks misheard (50100 for "paanch hazaar ek sau") waits for one tap instead of being sent.
+  const queue = useCallback((text) => {
+    const misheard = findMisheard(text);
+    if (!misheard) return send(text);
+    setEnvelopes((list) => [{ id: nextId.current++, text, misheard, status: "check" }, ...list]);
+  }, [send]);
+
   const apply = useCallback((step) => {
     pendingRef.current = step.pending;
     setPending(step.pending);
-    step.done.forEach((text) => send(text)); // not forEach(send): its index would arrive as `request`
-  }, [send]);
+    step.done.forEach((text) => queue(text));
+  }, [queue]);
 
   const onPhrase = useCallback((phrase) => {
     setHeard((list) => [...list, phrase.trim()]);
@@ -74,13 +90,22 @@ export default function LiveCounting() {
   }
 
   function retry(envelope) {
+    send(envelope.text, { request: envelope.request, id: envelope.id, confirmed: envelope.confirmed });
+  }
+
+  function chooseAmount(envelope, amount) {
+    const { token, heard } = envelope.misheard;
+    send(withAmount(envelope.text, token, amount), { id: envelope.id, confirmed: amount === heard });
+  }
+
+  function edit(envelope) {
     setEnvelopes((list) => list.filter((e) => e.id !== envelope.id));
-    send(envelope.text, envelope.request);
+    setTyped(envelope.text);
   }
 
   function addTyped(event) {
     event.preventDefault();
-    if (typed.trim()) send(typed.trim());
+    if (typed.trim()) queue(typed.trim());
     setTyped("");
   }
 
@@ -88,7 +113,7 @@ export default function LiveCounting() {
     const file = event.target.files?.[0];
     event.target.value = ""; // allow picking the same photo again
     if (!file) return;
-    send("📷 Reading photo…", async () => postPhoto(await photoToJpegBase64(file)));
+    send("📷 Reading photo…", { request: async () => postPhoto(await photoToJpegBase64(file)) });
   }
 
   const entries = envelopes.flatMap((e) => (e.session?.entries || []));
@@ -101,7 +126,7 @@ export default function LiveCounting() {
 
       <div className="live-stats">
         <div><strong>{entries.length}</strong> envelopes</div>
-        <div><strong>₹{total.toLocaleString("en-IN")}</strong> total</div>
+        <div><strong>{rupees(total)}</strong> total</div>
       </div>
 
       {speech.supported ? (
@@ -137,6 +162,23 @@ export default function LiveCounting() {
         {envelopes.map((envelope) => (
           <li key={envelope.id} className={`live-card ${envelope.status}`}>
             <div className="live-said">"{envelope.text}"</div>
+            {envelope.status === "check" && (
+              <div className="live-check">
+                Heard {rupees(envelope.misheard.heard)}.{" "}
+                {envelope.misheard.suggestion ? `Did you mean ${rupees(envelope.misheard.suggestion)}?` : "Is that right?"}
+                <div className="live-choices">
+                  {envelope.misheard.suggestion && (
+                    <button className="primary" onClick={() => chooseAmount(envelope, envelope.misheard.suggestion)}>
+                      {rupees(envelope.misheard.suggestion)}
+                    </button>
+                  )}
+                  <button onClick={() => chooseAmount(envelope, envelope.misheard.heard)}>
+                    {envelope.misheard.suggestion ? "Keep" : "Yes,"} {rupees(envelope.misheard.heard)}
+                  </button>
+                  <button onClick={() => edit(envelope)}>Edit</button>
+                </div>
+              </div>
+            )}
             {envelope.status === "sending" && <div className="live-status">Reading…</div>}
             {envelope.status === "failed" && (
               <div className="live-status">
@@ -144,20 +186,21 @@ export default function LiveCounting() {
               </div>
             )}
             {envelope.session?.entries.map((entry) => {
-              const check = checkAmount(entry.mention.amount);
+              // Amounts the server read itself (photos, amounts in words) are only checked here.
+              const check = !envelope.confirmed && checkAmount(entry.mention.amount);
               return (
                 <div key={entry.index}>
                   <div className="live-entry">
                     <span>{who(entry.mention)}</span>
                     <span className={`live-badge ${entry.decision}`}>{matchLabel(entry)}</span>
                     <span className="live-amount">
-                      {entry.mention.amount ? `₹${entry.mention.amount.toLocaleString("en-IN")}` : "₹?"}
+                      {entry.mention.amount ? rupees(entry.mention.amount) : "₹?"}
                     </span>
                   </div>
                   {check && (
                     <div className="live-check">
                       ⚠ Check amount
-                      {check.suggestion && ` — did you mean ₹${check.suggestion.toLocaleString("en-IN")}?`}
+                      {check.suggestion && ` — did you mean ${rupees(check.suggestion)}?`}
                       {" "}Fix it on Review.
                     </div>
                   )}
