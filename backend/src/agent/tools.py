@@ -28,10 +28,12 @@ def _best_for_question(decision: Decision, candidates: list[Candidate]) -> Optio
 
 
 def search_families(ledger: Ledger, given_name: Optional[str] = None, surname: Optional[str] = None,
-                    locality: Optional[str] = None, relation: Optional[str] = None) -> dict:
+                    locality: Optional[str] = None, relation: Optional[str] = None,
+                    linked_person: Optional[str] = None) -> dict:
     """Which families could this description mean? Uses the same resolver as the review screen."""
-    said = " ".join(filter(None, [given_name, surname, locality, relation]))
-    mention = Mention(raw_text=said, given_name=given_name, surname=surname, locality=locality, relation=relation)
+    said = " ".join(filter(None, [given_name, surname, locality, relation, linked_person]))
+    mention = Mention(raw_text=said, given_name=given_name, surname=surname, locality=locality,
+                      relation=relation, linked_person=linked_person)
     families = {f.family_id: f for f in ledger.list_families()}
     result = resolve(mention, list(families.values()))
     best = _best_for_question(result.decision, result.candidates)
