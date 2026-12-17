@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
-import "./preview.css";
+import "../../index.css";
 import PreviewApp from "./PreviewApp";
 
 createRoot(document.getElementById("root")).render(
