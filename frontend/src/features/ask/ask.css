@@ -1,0 +1,37 @@
+/* Colours follow src/index.css (Tanishka's app shell). */
+
+.ask h2 { margin-bottom: 4px; }
+.ask h3 { font-size: 14px; color: #7a6a58; margin: 16px 0 6px; }
+.ask-hint { color: #7a6a58; font-size: 14px; margin-bottom: 12px; }
+
+.ask-form { display: flex; gap: 8px; margin-bottom: 12px; }
+.ask-form input { flex: 1; min-width: 0; padding: 12px; border: 1px solid #e6d9c8; border-radius: 10px; font-size: 16px; background: #fff; color: #2b2118; }
+.ask-form button {
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: #b3261e;
+  color: #fff;
+  font-weight: 600;
+}
+
+.ask-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.ask-chips button {
+  padding: 8px 12px;
+  border: 1px solid #e6d9c8;
+  border-radius: 999px;
+  background: #fff;
+  color: #2b2118;
+  font-size: 14px;
+  text-align: left;
+}
+
+.ask-error { color: #b3261e; font-size: 14px; }
+
+.ask-result { padding: 16px; background: #fff; border: 1px solid #e6d9c8; border-radius: 12px; }
+.ask-amount { font-size: 36px; font-weight: 700; color: #b3261e; margin-bottom: 4px; }
+
+.ask-sources { list-style: none; font-size: 14px; }
+.ask-sources li { display: flex; gap: 8px; padding: 6px 0; border-top: 1px solid #f4efe9; }
+.ask-sources li span:nth-child(2) { flex: 1; color: #7a6a58; }
+.ask-src-amount { font-weight: 600; }

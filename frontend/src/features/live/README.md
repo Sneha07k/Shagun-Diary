@@ -1,0 +1,41 @@
+# features/live — Live counting mode (owner: Ishita)
+
+Someone reads envelopes aloud; each one appears as an entry while they talk.
+
+```
+browser mic → speech recognition (hi-IN / en-IN) → splitEnvelopes → POST /entries/text → entries + Review link
+```
+
+Speech uses the browser's built-in recognition (Chrome / Android Chrome), not Amazon
+Transcribe: Transcribe needs the AWS paid plan. Other browsers get a type-it-in box instead.
+
+| File | What |
+|---|---|
+| `LiveCounting.jsx` | The screen. |
+| `splitEnvelopes.js` | When is an envelope finished? Once it has an amount and the next phrase starts something new (not "aur mithai"), after 2.5 s of silence, or when you say "agla" / "next". |
+| `useSpeech.js` | Speech recognition hook; restarts after Chrome's silence timeout. |
+| `api.js` | `POST /entries/text`. Without `VITE_API_URL` it returns mock sessions. |
+| `preview.html` | Dev-only page with the live and ask screens, until they are in the app's navigation. |
+
+## Try it
+
+```
+cd frontend
+npm ci
+npm run dev
+```
+Open http://localhost:5173/src/features/live/preview.html in Chrome.
+
+Tests: `node --test "src/features/**/*.test.js"` (Node's built-in runner, no packages).
+
+## For Tanishka (app navigation)
+
+```jsx
+import LiveCounting from "./features/live/LiveCounting";
+import Ask from "./features/ask/Ask";
+<Route path="/live" element={<LiveCounting />} />
+<Route path="/ask" element={<Ask />} />
+// bottom nav: <NavLink to="/live">Live</NavLink> <NavLink to="/ask">Ask</NavLink>
+```
+
+Each finished envelope becomes its own review session (`/review/:sessionId`).
