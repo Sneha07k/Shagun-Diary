@@ -50,35 +50,8 @@
 .live-type { display: flex; gap: 8px; margin-bottom: 16px; }
 .live-type input { flex: 1; min-width: 0; padding: 10px; border: 1px solid #e6d9c8; border-radius: 10px; font-size: 16px; background: #fff; color: #2b2118; }
 .live-type button { padding: 0 16px; border: 1px solid #b3261e; border-radius: 10px; background: #fff; color: #b3261e; }
-.live-type .live-photo.on { background: #b3261e; color: #fff; }
 
-/* On-screen Hindi keyboard */
-.hk {
-  margin: -8px 0 16px;
-  padding: 8px;
-  border: 1px solid #e6d9c8;
-  border-radius: 10px;
-  background: #f4efe9;
-}
-.hk-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
-.hk-row:last-child { margin-bottom: 0; }
-.hk-grid { display: grid; grid-template-columns: repeat(10, 1fr); }
-.hk-grid .hk-key { min-width: 0; padding: 0; }
-.hk-key {
-  min-width: 34px;
-  min-height: 38px;
-  padding: 0 6px;
-  border: 1px solid #e6d9c8;
-  border-radius: 6px;
-  background: #fff;
-  color: #2b2118;
-  font-size: 18px;
-}
-.hk-key:active { background: #fdf0d5; }
-.hk-word { font-size: 15px; color: #b3261e; }
-.hk-wide { min-width: 56px; }
-.hk-space { flex: 1; font-size: 14px; }
-.hk-done { min-width: 72px; border-color: #b3261e; background: #b3261e; color: #fff; font-size: 15px; font-weight: 600; }
+
 .live-photo {
   display: flex;
   align-items: center;
