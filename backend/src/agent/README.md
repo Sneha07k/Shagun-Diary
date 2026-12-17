@@ -46,3 +46,21 @@ Example responses: `frontend/src/features/ask/mock-ask.json`.
 - Permissions: read the DynamoDB table; `bedrock:InvokeModel` and
   `bedrock:InvokeModelWithResponseStream` (Strands streams responses).
 - Dependency: add `strands-agents` to `backend/layers/deps/requirements.txt`.
+
+## Envelope photos: `POST /photo` (`handlers/photo.py`)
+
+Body `{"image": <base64 JPEG/PNG/WebP, under 4 MB>, "content_type": "image/jpeg"}` → `201 Session`,
+like `/entries/text`; `session.transcript` is what was read. 422 if the envelope can't be read.
+The photo is read into one line of text, then the existing pipeline does extraction and matching.
+
+| Reader | How | Status |
+|---|---|---|
+| `FAKE_PHOTO=1` | fixed sample text | works now, no AWS |
+| Amazon Bedrock | Converse API with the image, model from `BEDROCK_VISION_MODEL_ID` (else `BEDROCK_MODEL_ID`); must accept images | written and request shape tested; **not run yet** (waiting on AWS) |
+| Plan B | a local vision model (Ollama) | not written; only `read_envelope()` changes |
+
+For Samidha's `template.yaml`: handler `handlers.photo.handler`, route `POST /photo` with the Cognito
+authorizer, timeout 30 s, memory 512 MB, env `FAKE_PHOTO=1` until Bedrock works (plus `BEDROCK_*`),
+DynamoDB read/write like `/entries/text`, and `bedrock:InvokeModel`.
+
+**Check before relying on it:** handwritten Hindi envelopes may read badly. Try 5 real photos first.
