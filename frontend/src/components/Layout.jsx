@@ -8,6 +8,8 @@ export default function Layout() {
       </main>
       <nav className="bottom-nav">
         <NavLink to="/" end>Record</NavLink>
+        <NavLink to="/live">Live</NavLink>
+        <NavLink to="/ask">Ask</NavLink>
         <NavLink to="/ledger">Ledger</NavLink>
       </nav>
     </div>
