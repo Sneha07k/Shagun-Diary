@@ -1,0 +1,77 @@
+const isBad = (reason) =>
+  reason.startsWith("different") || reason.startsWith("linked to someone else");
+
+function Choice({ selected, onClick, children }) {
+  return (
+    <button
+      type="button"
+      className={`choice ${selected ? "selected" : ""}`}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+export default function EntryCard({ entry, choice, onChange }) {
+  const { mention, decision, candidates } = entry;
+  const who =
+    [mention.given_name, mention.surname].filter(Boolean).join(" ") ||
+    mention.relation ||
+    "Unknown";
+  const meta = [mention.locality, mention.relation, ...mention.items]
+    .filter(Boolean)
+    .join(" \u00B7 ");
+
+  return (
+    <div className="entry">
+      <div className="entry-head">
+        <span className="entry-who">{who}</span>
+        <span className="entry-amount">
+          {mention.direction === "given" ? "gave " : ""}
+          {"\u20B9"}
+          {mention.amount ?? "?"}
+        </span>
+      </div>
+      <div className="entry-meta">{meta || mention.raw_text}</div>
+
+      {mention.needs_review && <span className="badge warn">Please check this</span>}
+      {decision === "auto_link" && <span className="badge ok">Matched automatically</span>}
+
+      {candidates.map((c) => (
+        <Choice
+          key={c.family_id}
+          selected={choice?.action === "link" && choice.family_id === c.family_id}
+          onClick={() => onChange({ action: "link", family_id: c.family_id })}
+        >
+          <span className="choice-name">
+            {c.display_name}
+            {c.locality ? ` (${c.locality})` : ""}
+          </span>
+          <span className="choice-score">{Math.round(c.score * 100)}%</span>
+          <ul className="reasons">
+            {c.reasons.map((r) => (
+              <li key={r} className={isBad(r) ? "bad" : "good"}>
+                {r}
+              </li>
+            ))}
+          </ul>
+        </Choice>
+      ))}
+
+      <Choice
+        selected={choice?.action === "new"}
+        onClick={() => onChange({ action: "new" })}
+      >
+        <span className="choice-name">None of these, new family</span>
+      </Choice>
+
+      <Choice
+        selected={choice?.action === "skip"}
+        onClick={() => onChange({ action: "skip" })}
+      >
+        <span className="choice-name">Skip this entry</span>
+      </Choice>
+    </div>
+  );
+}
