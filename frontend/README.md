@@ -22,6 +22,8 @@ VITE_API_URL=https://<your-api-id>.execute-api.<region>.amazonaws.com/<stage>
 
 Restart `npm run dev`. All network calls live in `src/api.js`; the screens only call its functions.
 
+The deployed API needs a Cognito ID token (stored as `idToken` in localStorage). For the **local** API (`sam local` with `AUTH_MODE=dev`) set `VITE_DEV_USER_ID=<any id>` in `.env.local` instead, and the app sends it as an `X-User-Id` header.
+
 ## Screens
 
 | Path | Screen |
@@ -31,6 +33,7 @@ Restart `npm run dev`. All network calls live in `src/api.js`; the screens only 
 | `/live` | Live counting (Ishita): speak while envelopes are read |
 | `/ask` | "Kitna dena hai?" (Ishita) |
 | `/review/:sessionId` | Review: confirm who each envelope is from, fix amount or direction |
+| `/household-info` | Invite code to share, and the members of the household |
 | `/ledger` | All families with totals |
 | `/families/:id` | One family's history |
 
