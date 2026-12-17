@@ -1,0 +1,14 @@
+[
+  {"family_id": "fam_rakesh", "display_name": "Rakesh Sharma", "surname": "Sharma", "given_names": ["Rakesh"], "locality": "Rohini", "relation": "papa ke office wale"},
+  {"family_id": "fam_sunil", "display_name": "Sunil Sharma", "surname": "Sharma", "given_names": ["Sunil"], "locality": "Dwarka", "relation": "padosi"},
+  {"family_id": "fam_verma", "display_name": "Ashok Verma", "surname": "Verma", "given_names": ["Ashok"], "locality": "Rohini"},
+  {"family_id": "fam_pinky", "display_name": "Gupta family (Pinky's in-laws)", "surname": "Gupta", "relation": "sasural wale", "linked_to": "Pinky"},
+  {"family_id": "fam_bua", "display_name": "Sunita Bua", "given_names": ["Sunita"], "locality": "Meerut", "relation": "bua"},
+  {"family_id": "fam_mama", "display_name": "Anil Khanna (Mama ji)", "surname": "Khanna", "given_names": ["Anil"], "locality": "Chandigarh", "relation": "mama"},
+  {"family_id": "fam_chhabra", "display_name": "Chhabra family", "surname": "Chhabra", "locality": "Dwarka"},
+  {"family_id": "fam_agarwal", "display_name": "Rajesh Agarwal", "surname": "Agarwal", "given_names": ["Rajesh"], "locality": "Karol Bagh"},
+  {"family_id": "fam_mehta", "display_name": "Mehta ji", "surname": "Mehta", "locality": "Rohini", "relation": "padosi"},
+  {"family_id": "fam_harpreet", "display_name": "Harpreet Singh", "surname": "Singh", "given_names": ["Harpreet"], "locality": "Ludhiana"},
+  {"family_id": "fam_vikram", "display_name": "Vikram Singh", "surname": "Singh", "given_names": ["Vikram"], "locality": "Rohini"},
+  {"family_id": "fam_kamla", "display_name": "Kamla Mausi", "given_names": ["Kamla"], "locality": "Jaipur", "relation": "mausi"}
+]
