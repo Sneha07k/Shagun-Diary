@@ -1,0 +1,18 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/sessions/ses_f84a9b98967d/confirm",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    },
+    "body": {
+      "decisions": []
+    }
+  },
+  "response": {
+    "status": 409,
+    "body": {
+      "error": "session is 'confirmed', not ready to confirm"
+    }
+  }
+}

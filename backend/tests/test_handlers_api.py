@@ -85,6 +85,23 @@ def test_user_corrections_are_saved(store):
     assert (family["total_given"], family["total_received"]) == (2500, 0)
 
 
+def test_corrected_name_is_used_and_candidates_show_locality(store):
+    _household()
+    first = _text("Rakesh Sharma 2100")
+    call(sessions.confirm, "user-a", {"decisions": [
+        {"index": 0, "action": "new", "locality": "Rohini", "given_name": "Rakesh"}]}, {"id": first["session_id"]})
+    family = call(families.list_all, "user-a")[1]["families"][0]
+    assert family["locality"] == "Rohini"
+
+    again = _text("Rakesh Sharma 1100")
+    assert again["entries"][0]["candidates"][0]["locality"] == "Rohini"
+
+    status, body = call(sessions.confirm, "user-a", {"decisions": [
+        {"index": 0, "action": "new", "amount": "lots"}]}, {"id": again["session_id"]})
+    assert status == 400 and "amount" in body["error"]
+    assert call(sessions.get, "user-a", path={"id": again["session_id"]})[1]["status"] == "ready"
+
+
 def test_other_households_cannot_read_your_session(store):
     _household("user-a")
     session = _text("Rakesh Sharma 2100")

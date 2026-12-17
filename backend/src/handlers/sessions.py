@@ -9,8 +9,9 @@ Confirm body:
         {"index": 1, "action": "new", "display_name": "Sharma ji (Rohini)"},
         {"index": 2, "action": "skip"}
     ]}
-Each decision may also override "amount", "items" or "direction" if the user
-corrected them on the review screen. Entries the system auto-linked may be left
+Each decision may also carry the user's corrections from the review screen:
+"amount", "items", "direction", "given_name", "surname", "locality",
+"relation", "linked_person". Entries the system auto-linked may be left
 out; they are saved to the suggested family.
 """
 
@@ -38,6 +39,7 @@ def _plan(session: dict, decisions: list) -> list[tuple[dict, dict]]:
             raise ApiError(400, "each decision needs an integer 'index' and an 'action' of link/new/skip")
         if d["action"] == "link" and not isinstance(d.get("family_id"), str):
             raise ApiError(400, f"decision {d['index']}: 'link' needs a family_id")
+        _corrections(d)  # reject bad edits before anything is written
         by_index[d["index"]] = d
 
     plan, missing = [], []
@@ -54,6 +56,34 @@ def _plan(session: dict, decisions: list) -> list[tuple[dict, dict]]:
     if by_index:
         raise ApiError(400, f"no such entries: {sorted(by_index)}")
     return plan
+
+
+TEXT_FIELDS = ("given_name", "surname", "locality", "relation", "linked_person")
+
+
+def _corrections(decision: dict) -> dict:
+    """Fields the user fixed on the review screen. Corrected names are what get learned as aliases."""
+    out = {}
+    if "amount" in decision:
+        amount = decision["amount"]
+        if amount is not None and (isinstance(amount, bool) or not isinstance(amount, int) or amount < 0):
+            raise ApiError(400, f"decision {decision['index']}: amount must be a whole number of rupees")
+        out["amount"] = amount
+    if "items" in decision:
+        if not isinstance(decision["items"], list) or not all(isinstance(i, str) for i in decision["items"]):
+            raise ApiError(400, f"decision {decision['index']}: items must be a list of strings")
+        out["items"] = [i.strip() for i in decision["items"] if i.strip()]
+    if "direction" in decision:
+        if decision["direction"] not in ("received", "given"):
+            raise ApiError(400, f"decision {decision['index']}: direction must be received or given")
+        out["direction"] = decision["direction"]
+    for key in TEXT_FIELDS:
+        if key in decision:
+            value = decision[key]
+            if value is not None and not isinstance(value, str):
+                raise ApiError(400, f"decision {decision['index']}: {key} must be text")
+            out[key] = (value or "").strip()[:80] or None
+    return out
 
 
 def _new_family(mention: Mention, display_name: str | None) -> Family:
@@ -110,8 +140,7 @@ def confirm(request):
             if decision["action"] == "skip":
                 skipped += 1
                 continue
-            mention = Mention(**entry["mention"])
-            mention = replace(mention, **{k: decision[k] for k in ("amount", "items", "direction") if k in decision})
+            mention = replace(Mention(**entry["mention"]), **_corrections(decision))
             if decision["action"] == "new":
                 family = store().create_family(household_id, _new_family(mention, decision.get("display_name")),
                                                request.user_id)
