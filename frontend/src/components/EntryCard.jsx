@@ -15,16 +15,21 @@ function Choice({ selected, onClick, children }) {
 
 export default function EntryCard({ entry, choice, onChange }) {
   const { mention, decision, candidates } = entry;
+  const name = [mention.given_name, mention.surname].filter(Boolean).join(" ");
   const who =
-    [mention.given_name, mention.surname].filter(Boolean).join(" ") ||
-    mention.relation ||
+    name ||
+    (mention.linked_person && mention.relation
+      ? `${mention.linked_person} ke ${mention.relation}`
+      : mention.relation) ||
     "Unknown";
-  const meta = [mention.locality, mention.relation, ...mention.items]
+  // When the relation is already the title, don't repeat it underneath.
+  const meta = [mention.locality, name ? mention.relation : null, ...mention.items]
     .filter(Boolean)
     .join(" \u00B7 ");
+  const pending = !choice;
 
   return (
-    <div className="entry">
+    <div className={`entry ${pending ? "pending" : ""}`}>
       <div className="entry-head">
         <span className="entry-who">{who}</span>
         <span className="entry-amount">
@@ -34,6 +39,7 @@ export default function EntryCard({ entry, choice, onChange }) {
         </span>
       </div>
       <div className="entry-meta">{meta || mention.raw_text}</div>
+      {pending && <p className="pending-note">Choose one</p>}
 
       {mention.needs_review && <span className="badge warn">Please check this</span>}
       {decision === "auto_link" && <span className="badge ok">Matched automatically</span>}
