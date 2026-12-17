@@ -5,6 +5,8 @@ import Record from "./screens/Record";
 import Review from "./screens/Review";
 import Ledger from "./screens/Ledger";
 import FamilyDetail from "./screens/FamilyDetail";
+import LiveCounting from "./features/live/LiveCounting";
+import Ask from "./features/ask/Ask";
 
 export default function App() {
   return (
@@ -12,6 +14,8 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Record />} />
+        <Route path="/live" element={<LiveCounting />} />
+        <Route path="/ask" element={<Ask />} />
         <Route path="/review/:sessionId" element={<Review />} />
         <Route path="/ledger" element={<Ledger />} />
         <Route path="/families/:id" element={<FamilyDetail />} />
