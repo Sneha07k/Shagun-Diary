@@ -12,3 +12,19 @@ export function checkAmount(amount) {
   const glued = String(amount).match(GLUED);
   return { suggestion: glued ? Number(glued[1]) * 1000 + Number(glued[2]) * 100 : null };
 }
+
+const NUMBER = /\d{1,3}(?:,\d{2,3})+|\d+/g;
+
+// The first number in an envelope's text that looks misheard, before it is sent.
+export function findMisheard(text) {
+  for (const match of text.matchAll(NUMBER)) {
+    const heard = Number(match[0].replace(/,/g, ""));
+    const check = checkAmount(heard);
+    if (check) return { heard, token: match[0], suggestion: check.suggestion };
+  }
+  return null;
+}
+
+export function withAmount(text, token, amount) {
+  return text.replace(token, String(amount));
+}
