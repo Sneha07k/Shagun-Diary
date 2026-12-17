@@ -1,5 +1,6 @@
 # Local planning docs (not published)
-docs/
+docs/*
+!docs/TEAM_PLAN.md
 
 # Secrets
 .env
