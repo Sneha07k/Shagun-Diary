@@ -1,0 +1,40 @@
+{"said": "Sharma ji Rohini wale ikkis sau", "mention": {"surname": "Sharma", "locality": "Rohini"}, "expected": "fam_rakesh"}
+{"said": "Sunil Sharma ji 1100", "mention": {"given_name": "Sunil", "surname": "Sharma"}, "expected": "fam_sunil"}
+{"said": "Sharma ji Dwarka wale 2100", "mention": {"surname": "Sharma", "locality": "Dwarka"}, "expected": "fam_sunil"}
+{"said": "Rakesh uncle 5100", "mention": {"given_name": "Rakesh"}, "expected": "fam_rakesh"}
+{"said": "Verma ji 1100", "mention": {"surname": "Verma"}, "expected": "fam_verma"}
+{"said": "Pinky ke sasural wale gyarah hazaar", "mention": {"linked_person": "Pinky", "relation": "sasural wale"}, "expected": "fam_pinky"}
+{"said": "Sunita bua 5100 aur suit", "mention": {"given_name": "Sunita", "relation": "bua"}, "expected": "fam_bua"}
+{"said": "Mama ji Chandigarh wale 11000", "mention": {"relation": "mama", "locality": "Chandigarh"}, "expected": "fam_mama"}
+{"said": "Anil mama 2100", "mention": {"given_name": "Anil", "relation": "mama"}, "expected": "fam_mama"}
+{"said": "छाबड़ा जी द्वारका 2100", "mention": {"surname": "छाबड़ा", "locality": "द्वारका"}, "expected": "fam_chhabra"}
+{"said": "Aggarwal ji Karol Bagh 1100", "mention": {"surname": "Aggarwal", "locality": "Karol Bagh"}, "expected": "fam_agarwal"}
+{"said": "Mehta ji padosi 501", "mention": {"surname": "Mehta", "relation": "padosi"}, "expected": "fam_mehta"}
+{"said": "Harpreet Singh Ludhiana 5100", "mention": {"given_name": "Harpreet", "surname": "Singh", "locality": "Ludhiana"}, "expected": "fam_harpreet"}
+{"said": "Singh sahab Rohini wale 2100", "mention": {"surname": "Singh", "locality": "Rohini"}, "expected": "fam_vikram"}
+{"said": "Kamla mausi Jaipur 2100", "mention": {"given_name": "Kamla", "relation": "mausi", "locality": "Jaipur"}, "expected": "fam_kamla"}
+{"said": "कमला मौसी 1100", "mention": {"given_name": "कमला", "relation": "मौसी"}, "expected": "fam_kamla"}
+{"said": "राकेश शर्मा जी 2100", "mention": {"given_name": "राकेश", "surname": "शर्मा"}, "expected": "fam_rakesh"}
+{"said": "Kapoor ji Karol Bagh wale 2100", "mention": {"surname": "Kapoor", "locality": "Karol Bagh"}, "expected": "new_kapoor"}
+{"said": "Kapoor ji 1100", "mention": {"surname": "Kapoor"}, "expected": "new_kapoor"}
+{"said": "Neha didi ke sasural wale 5100", "mention": {"linked_person": "Neha", "relation": "sasural wale"}, "expected": "new_neha_inlaws"}
+{"said": "Sharma ji 1100", "mention": {"surname": "Sharma"}, "expected": "fam_sunil"}
+{"said": "Sharma ji Karol Bagh wale 2100", "mention": {"surname": "Sharma", "locality": "Karol Bagh"}, "expected": "new_sharma_kb"}
+{"said": "Sharma ji Karol Bagh 1100", "mention": {"surname": "Sharma", "locality": "Karol Bagh"}, "expected": "new_sharma_kb"}
+{"said": "Suresh Sharma Rohini 1100", "mention": {"given_name": "Suresh", "surname": "Sharma", "locality": "Rohini"}, "expected": "new_suresh"}
+{"said": "Verma ji Rohini wale ikyavan sau", "mention": {"surname": "Verma", "locality": "Rohini"}, "expected": "fam_verma"}
+{"said": "Ashok ji 2100", "mention": {"given_name": "Ashok"}, "expected": "fam_verma"}
+{"said": "Mausi ji Jaipur wali 1100", "mention": {"relation": "mausi", "locality": "Jaipur"}, "expected": "fam_kamla"}
+{"said": "Gupta ji office wale 2100", "mention": {"surname": "Gupta", "relation": "office wale"}, "expected": "new_gupta_office"}
+{"said": "Mehta aunty 1100", "mention": {"surname": "Mehta"}, "expected": "fam_mehta"}
+{"said": "Vikram bhaiya 5100", "mention": {"given_name": "Vikram"}, "expected": "fam_vikram"}
+{"said": "Harpreet ji 2100", "mention": {"given_name": "Harpreet"}, "expected": "fam_harpreet"}
+{"said": "Chhabra ji 1100", "mention": {"surname": "Chhabra"}, "expected": "fam_chhabra"}
+{"said": "Khanna sahab Chandigarh 5100", "mention": {"surname": "Khanna", "locality": "Chandigarh"}, "expected": "fam_mama"}
+{"said": "Agrawal ji 2100", "mention": {"surname": "Agrawal"}, "expected": "fam_agarwal"}
+{"said": "Bansal ji Pitampura 1100", "mention": {"surname": "Bansal", "locality": "Pitampura"}, "expected": "new_bansal"}
+{"said": "Bansal ji Pitampura wale 2100", "mention": {"surname": "Bansal", "locality": "Pitampura"}, "expected": "new_bansal"}
+{"said": "Pinky ki saas 2100", "mention": {"linked_person": "Pinky", "relation": "saas"}, "expected": "fam_pinky"}
+{"said": "Rakesh Sharma Rohini wale 2100", "mention": {"given_name": "Rakesh", "surname": "Sharma", "locality": "Rohini"}, "expected": "fam_rakesh"}
+{"said": "Singh ji 1100", "mention": {"surname": "Singh"}, "expected": "fam_harpreet"}
+{"said": "Sunita bua Meerut wali 2100", "mention": {"given_name": "Sunita", "relation": "bua", "locality": "Meerut"}, "expected": "fam_bua"}
