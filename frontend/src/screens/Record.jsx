@@ -1,3 +1,64 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { createEntriesFromText } from "../api";
+
+const EXAMPLE =
+  "Sharma ji Rohini wale, ikkis sau aur mithai ka dabba. Sharma uncle, gyarah sau. Sunita bua, ikyavan sau. Pinky ke sasural wale, do hazaar ek sau. Rakesh Sharma ji Rohini se, paanch hazaar ek sau.";
+
 export default function Record() {
-  return <h2>Record</h2>;
+  const navigate = useNavigate();
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      const session = await createEntriesFromText(text.trim());
+      if (session.status === "failed") {
+        throw new Error(session.error || "Could not read that. Please try again.");
+      }
+      navigate(`/review/${session.session_id}`);
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit}>
+      <h2 className="page-title">Add envelopes</h2>
+      <p className="muted">
+        Type or paste what was read out, for example "Sharma ji Rohini wale, ikkis sau".
+        You can check every entry before it is saved.
+      </p>
+
+      <textarea
+        className="text-input"
+        rows={8}
+        maxLength={5000}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Sharma ji Rohini wale, ikkis sau aur mithai ka dabba..."
+        disabled={busy}
+      />
+
+      <button
+        type="button"
+        className="link-btn"
+        onClick={() => setText(EXAMPLE)}
+        disabled={busy}
+      >
+        Use an example
+      </button>
+
+      <button className="confirm-btn" type="submit" disabled={busy || !text.trim()}>
+        {busy ? "Reading..." : "Read entries"}
+      </button>
+      {error && <p className="error">{error}</p>}
+    </form>
+  );
 }
