@@ -50,7 +50,7 @@ export default function LiveCounting() {
   const apply = useCallback((step) => {
     pendingRef.current = step.pending;
     setPending(step.pending);
-    step.done.forEach(send);
+    step.done.forEach((text) => send(text)); // not forEach(send): its index would arrive as `request`
   }, [send]);
 
   const onPhrase = useCallback((phrase) => {
