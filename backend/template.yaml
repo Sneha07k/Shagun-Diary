@@ -30,6 +30,19 @@ Parameters:
     Type: String
     Default: "*"
     Description: Frontend origin for CORS, e.g. the Amplify URL. "*" while developing.
+  Architecture:
+    Type: String
+    Default: arm64
+    AllowedValues: [arm64, x86_64]
+    Description: arm64 in AWS (cheaper). start-local uses x86_64 so most laptops run it without emulation.
+  FunctionTimeout:
+    Type: Number
+    Default: 20
+    Description: Seconds for every other function. start-local uses 60 because cold starts on a laptop are slow.
+  ModelTimeout:
+    Type: Number
+    Default: 29
+    Description: Seconds for functions that call a model. HTTP API gives up at 30s; a local Ollama model may need 120.
 
 Conditions:
   VoiceEnabled: !Equals [!Ref EnableTranscribe, "true"]
@@ -38,14 +51,24 @@ Conditions:
 Globals:
   Function:
     Runtime: python3.13
-    Architectures: [arm64]
+    Architectures: [!Ref Architecture]
     CodeUri: src/
     MemorySize: 512
-    Timeout: 10
+    Timeout: !Ref FunctionTimeout
     Layers: [!Ref DependenciesLayer]
     Environment:
       Variables:
         TABLE_NAME: !Ref DataTable
+        # Empty in AWS. start-local fills them through `sam local --env-vars`, which can only
+        # override variables the template declares. See backend/scripts/start_local.py.
+        AUTH_MODE: ""           # "dev": trust an X-User-Id header instead of Cognito
+        DYNAMODB_ENDPOINT: ""   # DynamoDB Local for Plan B
+        FAKE_EXTRACTION: ""     # "1": offline extraction, no model
+        FAKE_AGENT: ""          # "1": offline /ask answers
+        FAKE_PHOTO: ""          # "1": fixed sample text for /photo
+        MODEL_PROVIDER: ""      # "ollama" for Plan B, once the Ollama clients exist
+        OLLAMA_HOST: ""
+        OLLAMA_MODEL: ""
 
 Resources:
   # ---------------------------------------------------------------- data
@@ -71,10 +94,10 @@ Resources:
       LayerName: !Sub shagun-diary-deps-${Stage}
       ContentUri: layers/deps/
       CompatibleRuntimes: [python3.13]
-      CompatibleArchitectures: [arm64]
+      CompatibleArchitectures: [!Ref Architecture]
     Metadata:
       BuildMethod: python3.13
-      BuildArchitecture: arm64
+      BuildArchitecture: !Ref Architecture
 
   # ---------------------------------------------------------------- auth
   UserPool:
@@ -109,7 +132,7 @@ Resources:
       StageName: !Ref Stage
       CorsConfiguration:
         AllowOrigins: [!Ref AllowedOrigin]
-        AllowHeaders: [authorization, content-type]
+        AllowHeaders: [authorization, content-type, x-user-id]  # x-user-id: local dev only
         AllowMethods: [GET, POST, OPTIONS]
         MaxAge: 600
       Auth:
@@ -167,7 +190,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Handler: handlers.entries_text.handler
-      Timeout: 29  # Bedrock extraction; HTTP API gives up at 30s
+      Timeout: !Ref ModelTimeout
       Environment:
         Variables:
           BEDROCK_MODEL_ID: !Ref BedrockModelId
@@ -197,7 +220,6 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Handler: handlers.sessions.confirm
-      Timeout: 20
       Policies: [DynamoDBCrudPolicy: { TableName: !Ref DataTable }]
       Events:
         Post:
@@ -233,6 +255,47 @@ Resources:
         Post:
           Type: HttpApi
           Properties: { ApiId: !Ref HttpApi, Path: /families/merge, Method: POST }
+
+  # ------------------------------------------------- Ishita: agent + photos
+  AskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.ask.handler
+      Timeout: !Ref ModelTimeout  # the agent makes several model calls
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !If [BedrockInStackRegion, !Ref AWS::Region, !Ref BedrockRegion]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref DataTable }
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: "*"
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /ask, Method: POST }
+
+  PhotoFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.photo.handler
+      Timeout: !Ref ModelTimeout  # reads the photo, then extraction
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !If [BedrockInStackRegion, !Ref AWS::Region, !Ref BedrockRegion]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref DataTable }
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel]
+              Resource: "*"
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /photo, Method: POST }
 
   # ------------------------------------------------- voice pipeline (optional)
   AudioBucket:
