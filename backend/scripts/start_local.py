@@ -7,11 +7,13 @@ Usage (from the repo root; the wrappers pick the backend venv's Python):
     ./start-local.sh                  macOS / Linux
     ... --user asha                   act as another user (two browsers = two family members)
     ... --api-only                    skip the frontend
+    ... --offline                     no Ollama: simple offline stand-ins instead of the model
     ... --stop                        stop the database container (data is kept)
     ... --reset                       delete all local data
 
 Needs: Docker running, SAM CLI, Node/npm, and the backend venv (pip install -r requirements-dev.txt).
-Models are offline stand-ins (FAKE_EXTRACTION/FAKE_AGENT/FAKE_PHOTO) until the Ollama clients land.
+Extraction and the /ask agent use Ollama (llama3.2:3b) on this laptop; --offline uses simple
+stand-ins instead. Photo reading stays a stand-in (FAKE_PHOTO): photos are dropped in Plan B.
 Owner: Samidha.
 """
 
@@ -42,6 +44,8 @@ DB_HOST_PORT = 8100   # 8000 is often taken by other projects
 API_PORT = 3000
 TABLE = "shagun-local"
 REGION = "ap-southeast-2"
+OLLAMA_URL = "http://localhost:11434"
+OLLAMA_MODEL = "llama3.2:3b"  # chosen by Sneha's eval
 WIN = os.name == "nt"
 
 
@@ -76,6 +80,17 @@ def preflight(need_frontend: bool) -> None:
         import boto3  # noqa: F401
     except ImportError:
         fail("boto3 missing. Run with the backend venv: cd backend; pip install -r requirements-dev.txt")
+
+
+def check_ollama() -> None:
+    try:
+        with urllib.request.urlopen(f"{OLLAMA_URL}/api/tags", timeout=5) as r:
+            models = [m["name"] for m in json.load(r).get("models", [])]
+    except OSError:
+        fail("Ollama isn't running. Start the Ollama app (or `ollama serve`), or use --offline.")
+    if OLLAMA_MODEL not in models:
+        fail(f"Model {OLLAMA_MODEL} not downloaded. Run: ollama pull {OLLAMA_MODEL}   (or use --offline)")
+    say(f"Ollama ready with {OLLAMA_MODEL}")
 
 
 def lambda_arch() -> str:
@@ -155,22 +170,29 @@ def overrides(arch: str) -> list[str]:
 
 
 def build(arch: str) -> None:
-    say(f"sam build ({arch}); the first build takes a few minutes")
-    result = run(["sam", "build", "--cached", "--build-dir", str(BUILD_DIR), "--cache-dir", str(CACHE_DIR),
-                  *overrides(arch)], check=False, cwd=BACKEND)
-    if result.returncode != 0:
-        fail("sam build failed. It needs Python 3.13 on PATH; or add --use-container to the sam build line.")
+    cmd = ["sam", "build", "--cached", "--build-dir", str(BUILD_DIR), "--cache-dir", str(CACHE_DIR), *overrides(arch)]
+    if WIN:
+        # Build in a Linux container: on Windows pip adds Windows-only packages
+        # (mcp -> pywin32) that have no Linux version for the Lambda.
+        cmd.append("--use-container")
+    say(f"sam build ({arch}{', in a container' if WIN else ''}); the first build takes a few minutes")
+    if run(cmd, check=False, cwd=BACKEND).returncode != 0:
+        fail("sam build failed; see the output above.")
 
 
-def write_env() -> None:
+def write_env(offline: bool) -> None:
     # Applied to every function; sam local only overrides variables declared in template.yaml.
     ENV_FILE.write_text(json.dumps({"Parameters": {
         "TABLE_NAME": TABLE,
         "DYNAMODB_ENDPOINT": f"http://{DB_CONTAINER}:8000",
         "AUTH_MODE": "dev",
-        "FAKE_EXTRACTION": "1",
-        "FAKE_AGENT": "1",
-        "FAKE_PHOTO": "1",
+        "FAKE_EXTRACTION": "1" if offline else "",
+        "FAKE_AGENT": "1" if offline else "",
+        "FAKE_PHOTO": "1",   # photos are dropped in Plan B
+        "MODEL_PROVIDER": "ollama",
+        # Lambdas run in containers, so the laptop's Ollama isn't at localhost there.
+        "OLLAMA_HOST": "http://host.docker.internal:11434",
+        "OLLAMA_MODEL": OLLAMA_MODEL,
     }}, indent=2))
 
 
@@ -183,6 +205,8 @@ def start_api(arch: str) -> subprocess.Popen:
            "--host", "0.0.0.0", "--port", str(API_PORT), "--region", REGION,
            "--docker-network", NETWORK, "--env-vars", str(ENV_FILE),
            "--warm-containers", "LAZY", *overrides(arch)]
+    if platform.system() == "Linux":  # Docker Desktop (Windows/macOS) provides host.docker.internal itself
+        cmd += ["--add-host", "host.docker.internal:host-gateway"]
     say("starting the API with sam local (each function's first call starts a container, ~5-10 s)")
     return spawn(cmd, BACKEND, env)
 
@@ -246,6 +270,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run Shagun Diary locally (Plan B).")
     parser.add_argument("--user", default="demo-user", help="dev user id the frontend sends (X-User-Id)")
     parser.add_argument("--api-only", action="store_true", help="don't start the frontend")
+    parser.add_argument("--offline", action="store_true", help="no Ollama: offline stand-ins for extraction and /ask")
     parser.add_argument("--stop", action="store_true", help="stop the database container, keep data")
     parser.add_argument("--reset", action="store_true", help="stop the database and delete local data")
     args = parser.parse_args()
@@ -255,10 +280,12 @@ def main() -> None:
         return
 
     preflight(need_frontend=not args.api_only)
+    if not args.offline:
+        check_ollama()
     arch = lambda_arch()
     start_database()
     build(arch)
-    write_env()
+    write_env(args.offline)
 
     remove_lambda_containers()  # from an earlier run that was killed
     procs = [start_api(arch)]
@@ -271,7 +298,8 @@ def main() -> None:
         say(f"API:      http://localhost:{API_PORT}   (phone: http://{ip}:{API_PORT})")
         say("App:      the 'Local:' / 'Network:' URLs Vite prints below")
         say(f"User:     {args.user}   (to act as another family member, restart with --user <name>)")
-        say("Models:   offline stand-ins (FAKE_*). Ctrl+C stops everything; data stays.")
+        say(f"Model:    {'offline stand-in (--offline)' if args.offline else OLLAMA_MODEL + ' via Ollama (~15 s per envelope)'}")
+        say("Ctrl+C stops everything; data stays.")
         say("-" * 60)
         while all(p.poll() is None for p in procs):
             time.sleep(1)
