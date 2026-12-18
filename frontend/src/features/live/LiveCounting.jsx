@@ -9,6 +9,8 @@ import { useSpeech } from "./useSpeech";
 import "./live.css";
 
 const PAUSE_MS = 2500; // an envelope with an amount is finished after this much silence
+// Plan B has no photo reader (only FAKE_PHOTO's fixed line), so the 📷 button shows only with VITE_PHOTOS=1.
+const PHOTOS = import.meta.env.VITE_PHOTOS === "1";
 
 const LANGS = [
   { code: "hi-IN", label: "Hindi" },
@@ -187,10 +189,12 @@ export default function LiveCounting() {
         >
           अ
         </button>
-        <label className="live-photo" title="Photo of an envelope">
-          📷
-          <input type="file" accept="image/*" capture="environment" onChange={addPhoto} hidden />
-        </label>
+        {PHOTOS && (
+          <label className="live-photo" title="Photo of an envelope">
+            📷
+            <input type="file" accept="image/*" capture="environment" onChange={addPhoto} hidden />
+          </label>
+        )}
       </form>
       {hindiKeys && <HindiKeyboard value={typed} onChange={setTyped} onDone={submitTyped} />}
 

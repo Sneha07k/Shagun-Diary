@@ -3,7 +3,7 @@
 .hk {
   margin: 0 0 16px;
   padding: 8px;
-  border: 1px solid #e6d9c8;
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: #f4efe9;
 }
@@ -15,25 +15,25 @@
   min-width: 34px;
   min-height: 38px;
   padding: 0 6px;
-  border: 1px solid #e6d9c8;
+  border: 1px solid var(--line);
   border-radius: 6px;
   background: #fff;
-  color: #2b2118;
+  color: var(--ink);
   font-size: 18px;
 }
-.hk-key:active { background: #fdf0d5; }
-.hk-word { font-size: 15px; color: #b3261e; }
+.hk-key:active { background: var(--gold-soft); }
+.hk-word { font-size: 15px; color: var(--primary); }
 .hk-wide { min-width: 56px; }
 .hk-space { flex: 1; font-size: 14px; }
-.hk-done { min-width: 72px; border-color: #b3261e; background: #b3261e; color: #fff; font-size: 15px; font-weight: 600; }
+.hk-done { min-width: 72px; border-color: var(--primary); background: var(--primary); color: #fff; font-size: 15px; font-weight: 600; }
 
 /* The "अ" button that opens and closes the keyboard. */
 .hk-toggle {
   padding: 0 12px;
-  border: 1px solid #e6d9c8;
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: #fff;
-  color: #b3261e;
+  color: var(--primary);
   font-size: 20px;
 }
-.hk-toggle.on { border-color: #b3261e; background: #b3261e; color: #fff; }
+.hk-toggle.on { border-color: var(--primary); background: var(--primary); color: #fff; }

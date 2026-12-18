@@ -1,5 +1,4 @@
-PS C:\Users\ishita shinghari\OneDrive\Desktop\AWS-Project\Shagun-Diary> git checkout main
-Deletion of directory 'frontend/public/icons' failed. Should I try again? (y/n) # Speech recognition on Hinglish: test results (owner: Ishita)
+# Speech recognition on Hinglish: test results (owner: Ishita)
 
 **Question for the team:** can the browser's speech recognition turn spoken shagun envelopes
 into text that `extract_entries()` can use, and should live counting use Hindi or English (India)?
