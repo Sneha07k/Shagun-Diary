@@ -14,7 +14,7 @@
 .cal-dot.soon { background: var(--primary); }
 .cal-dot.has { background: var(--gold); }
 .cal-dot.done { background: var(--green); }
-.cal-day.selected .cal-dot { background: #fff; }
+.cal-day.selected .cal-dot { background: var(--card); }
 
 .cal-form { margin-top: 4px; }
 .cal-form .section-title { margin-top: 0; }

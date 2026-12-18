@@ -5,7 +5,7 @@
 .ask-hint { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
 
 .ask-form { display: flex; gap: 8px; margin-bottom: 12px; }
-.ask-form input { flex: 1; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; background: #fff; color: var(--ink); }
+.ask-form input { flex: 1; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; background: var(--card); color: var(--ink); }
 .ask-form button {
   padding: 0 18px;
   border: none;
@@ -20,22 +20,22 @@
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-size: 14px;
   text-align: left;
 }
 
 /* Hindi keyboard toggle (keyboard styles live in ../live/hindiKeyboard.css). */
-.ask-form .hk-toggle { padding: 0 12px; border: 1px solid var(--primary); background: #fff; color: var(--primary); font-weight: 400; }
+.ask-form .hk-toggle { padding: 0 12px; border: 1px solid var(--primary); background: var(--card); color: var(--primary); font-weight: 400; }
 .ask-form .hk-toggle.on { background: var(--primary); color: #fff; }
 
 .ask-error { color: var(--primary); font-size: 14px; }
 
-.ask-result { padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.ask-result { padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 .ask-amount { font-size: 36px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
 
 .ask-sources { list-style: none; font-size: 14px; }
-.ask-sources li { display: flex; gap: 8px; padding: 6px 0; border-top: 1px solid #f4efe9; }
+.ask-sources li { display: flex; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--line); }
 .ask-sources li span:nth-child(2) { flex: 1; color: var(--muted); }
 .ask-src-amount { font-weight: 600; }

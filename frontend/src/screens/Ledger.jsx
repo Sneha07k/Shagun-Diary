@@ -31,7 +31,7 @@ export default function Ledger() {
         <Greeting />
         <h2 className="page-title">Ledger</h2>
         <p className="muted">No families yet.</p>
-        <Link className="link-btn" to="/">Add your first envelopes</Link>
+        <Link className="link-btn" to="/count">Add your first envelopes</Link>
       </div>
     );
   }

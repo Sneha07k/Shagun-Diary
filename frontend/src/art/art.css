@@ -1,0 +1,193 @@
+/* The painted world, the haveli and its doors. Layers, back to front:
+   1 world (sky, clouds, hills)  2 banana leaves and the lotus pond  3 roofline, toran, arches
+   4 parchment pages (index.css)  5 small ornaments that overlap page edges. */
+
+.art { display: block; pointer-events: none; overflow: visible; }
+
+/* ---- Layers 1 and 2: the world behind every page ---- */
+.world {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, #fcf5e6 0%, rgba(252, 245, 230, 0) 70%),
+    linear-gradient(180deg, var(--ivory) 0%, #f2e2c0 70%, #ead2a3 100%);
+}
+.world::before { content: ""; position: absolute; inset: 0; background-image: var(--texture); opacity: 0.9; }
+
+.world-cloud { position: absolute; width: 150px; height: auto; opacity: 0.9; animation: drift 38s ease-in-out infinite alternate; }
+.world-cloud.c1 { top: 150px; left: 3%; }
+.world-cloud.c2 { top: 210px; right: 4%; width: 120px; animation-duration: 46s; }
+.world-cloud.c3 { top: 58%; left: 1%; width: 96px; opacity: 0.55; }
+@keyframes drift { from { translate: 0 0; } to { translate: 26px 0; } }
+
+.world-hills { position: absolute; left: 0; right: 0; bottom: calc(var(--nav-h) + 30px); width: 100%; height: 200px; }
+
+.world-leaf { position: absolute; bottom: calc(var(--nav-h) + 6px); height: 42vh; max-height: 420px; width: auto; transform-origin: 50% 100%; animation: sway 9s ease-in-out infinite alternate; }
+.world-leaf.left { left: -54px; transform: rotate(-9deg); z-index: 1; }
+.world-leaf.left.back { left: -10px; height: 32vh; transform: rotate(12deg); z-index: 0; filter: brightness(0.85) saturate(0.75); animation-duration: 11s; }
+.world-leaf.right { right: -54px; transform: scaleX(-1) rotate(-9deg); z-index: 1; }
+.world-leaf.right.back { right: -10px; height: 32vh; transform: scaleX(-1) rotate(12deg); z-index: 0; filter: brightness(0.85) saturate(0.75); animation-duration: 11s; }
+@keyframes sway { from { rotate: 0deg; } to { rotate: 2.5deg; } }
+
+.world-pond { position: absolute; left: 0; right: 0; bottom: var(--nav-h); height: 62px; z-index: 2; }
+.world-pond .water { position: absolute; left: 0; bottom: 0; }
+.pond-pad { position: absolute; width: 90px; height: 26px; bottom: 16px; }
+.pond-pad.p1 { left: 12%; }
+.pond-pad.p2 { right: 16%; width: 70px; bottom: 22px; }
+.pond-lotus { position: absolute; width: 64px; height: 48px; bottom: 22px; }
+.pond-lotus.l1 { left: 16%; }
+.pond-lotus.l2 { right: 8%; width: 54px; }
+.pond-bud { position: absolute; right: 19%; bottom: 20px; width: 22px; height: 50px; }
+
+.scene .world-pond { bottom: 0; }
+.scene .world-hills { bottom: 30px; }
+.scene .world-leaf { bottom: 0; }
+
+/* ---- Layer 3: the haveli roof, its band and the toran ---- */
+.haveli { position: relative; z-index: 3; }
+.roofline { display: flex; justify-content: center; align-items: flex-end; height: 54px; overflow: hidden; padding: 0 8px; }
+.roof-chhatri { width: 46px; height: 42px; flex: 0 0 auto; margin: 0 6px; }
+.roof-dome { width: 116px; height: 54px; flex: 0 0 auto; margin: 0 4px; }
+.roof-chhatri.r-mid, .roof-chhatri.r-far { display: none; }
+
+.haveli-band {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background:
+    radial-gradient(circle at 6px 4px, var(--gold-light) 1.2px, transparent 1.8px) 0 0 / 14px 8px repeat-x,
+    linear-gradient(180deg, #86232f, var(--maroon-deep));
+  border-top: 2px solid var(--gold);
+  border-bottom: 3px double var(--gold);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; }
+.brand-mark { width: 36px; height: 44px; flex-shrink: 0; }
+.app-title { display: block; font-family: var(--serif); font-size: 1.55rem; font-weight: 700; color: var(--gold-light); line-height: 1; letter-spacing: 0.02em; }
+.app-sub { display: block; font-family: var(--deva); font-size: 0.78rem; color: #efd7ae; margin-top: 2px; }
+.household-link { border: 1px solid var(--gold); color: var(--ivory); padding: 6px 12px; border-radius: 999px; text-decoration: none; font-size: 0.82rem; font-weight: 600; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(0, 0, 0, 0.12); }
+.household-link:hover { background: rgba(0, 0, 0, 0.22); }
+
+.toran { width: 100%; height: 34px; margin-bottom: -22px; position: relative; z-index: 4; }
+
+/* ---- The doors: arch tabs (bottom bar on phones, a row of arches on wide screens) ---- */
+.arch-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding: 0 4px env(safe-area-inset-bottom);
+  display: flex;
+  background: linear-gradient(180deg, #7d2230, var(--maroon-deep));
+  border-top: 3px double var(--gold);
+}
+.arch-tab {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-bottom: 8px;
+  color: #ecd6b0;
+  text-decoration: none;
+  font-size: 0.66rem;
+  font-weight: 600;
+}
+.arch-tab .arch-shape { position: absolute; top: 6px; left: 3px; width: calc(100% - 6px); height: calc(100% - 6px); fill: transparent; stroke: transparent; stroke-width: 1.5px; }
+.arch-tab.active { color: var(--maroon); }
+.arch-tab.active .arch-shape { fill: var(--card); stroke: var(--gold); }
+.tab-icon { position: relative; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab-en, .tab-hi { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tab-full, .tab-hi { display: none; }
+
+/* ---- Ornaments shared by pages ---- */
+.divider { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.divider-rule { flex: 1; height: 6px; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); opacity: 0.85; }
+.divider-lotus { width: 36px; height: 27px; flex-shrink: 0; }
+.divider-label { font-family: var(--serif); font-size: 1.15rem; font-weight: 700; color: var(--maroon); letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+
+/* ---- Layer 4: the folio that holds each page ---- */
+.folio {
+  position: relative;
+  background: var(--card);
+  background-image: var(--texture);
+  border: 2px solid var(--maroon);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 5px var(--card), inset 0 0 0 6px var(--gold), inset 0 0 0 8px var(--card), inset 0 0 0 9px rgba(184, 137, 58, 0.5), 0 14px 34px rgba(90, 50, 20, 0.18);
+  padding: 22px 16px 26px;
+}
+/* Layer 5: lotuses that sit over the folio's top corners */
+.folio::before, .folio::after { content: ""; position: absolute; top: -16px; width: 44px; height: 33px; background: var(--lotus-mark) no-repeat center / contain; }
+.folio::before { left: -8px; transform: rotate(-24deg); }
+.folio::after { right: -8px; transform: rotate(24deg); }
+.folio-head { text-align: center; margin-bottom: 14px; }
+.folio-hi { display: block; font-size: 1.05rem; color: var(--sindoor); line-height: 1.6; }
+.folio-head .divider { margin: 0; }
+
+/* ---- Screens outside the haveli: the page sits in one tall arch ---- */
+.scene .app-main { padding-bottom: 110px; }
+.arch-panel { position: relative; max-width: 540px; margin: 12px auto 0; }
+.arch-panel-cap { position: relative; height: 120px; }
+.arch-panel-cap .arch-shape { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--card); stroke: var(--gold); stroke-width: 2px; }
+.arch-panel-lotus { position: absolute; left: 50%; top: 34px; width: 64px; height: 48px; transform: translateX(-50%); }
+.arch-panel-body { position: relative; margin: -3px 2% 0; padding: 0 20px 26px; background: var(--card); border: 2px solid var(--gold); border-top: 0; border-radius: 0 0 3px 3px; box-shadow: 0 14px 34px rgba(90, 50, 20, 0.18); }
+.arch-panel-body > :first-child { text-align: center; }
+
+/* ---- Wide screens: the full haveli ---- */
+@media (min-width: 600px) {
+  .roof-chhatri.r-mid { display: block; }
+  .world-leaf { height: 56vh; max-height: 560px; }
+}
+
+@media (min-width: 900px) {
+  :root { --nav-h: 0px; }
+  .roofline { height: 66px; }
+  .roof-chhatri { width: 56px; height: 50px; margin: 0 14px; }
+  .roof-chhatri.r-far { display: block; }
+  .roof-dome { width: 150px; height: 66px; margin: 0 18px; }
+  .haveli-band { padding: 10px 28px; }
+  .app-title { font-size: 1.9rem; }
+  .brand-mark { width: 42px; height: 50px; }
+
+  .arch-nav {
+    position: relative;
+    height: auto;
+    justify-content: center;
+    gap: 12px;
+    padding: 30px 16px 0;
+    background: none;
+    border: 0;
+  }
+  .arch-nav::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 5px; border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); }
+  .arch-tab { flex: 0 0 126px; height: 96px; padding-bottom: 12px; color: var(--maroon); font-size: 0.9rem; }
+  .arch-tab .arch-shape { top: 0; left: 0; width: 100%; height: 100%; fill: var(--card); stroke: var(--gold); }
+  .arch-tab:hover .arch-shape { fill: #fff8e8; }
+  .arch-tab.active { color: var(--gold-light); }
+  .arch-tab.active .arch-shape { fill: var(--maroon); stroke: var(--gold-light); }
+  .arch-tab.active .tab-hi { color: #efd7ae; }
+  .tab-short { display: none; }
+  .tab-full { display: inline; }
+  .tab-hi { display: block; font-size: 0.78rem; font-weight: 500; color: var(--sindoor); }
+
+  .world-hills { bottom: 50px; height: 260px; }
+  .world-leaf { bottom: 0; height: 74vh; max-height: 720px; }
+  .world-leaf.left { left: -36px; }
+  .world-leaf.right { right: -36px; }
+  .world-leaf.back { height: 58vh; }
+  .world-leaf.left.back { left: 40px; }
+  .world-leaf.right.back { right: 40px; }
+  .world-pond { bottom: 0; height: 74px; }
+  .pond-lotus { width: 84px; height: 63px; }
+
+  .folio { padding: 30px 40px 36px; }
+  .folio::before, .folio::after { width: 58px; height: 44px; top: -22px; }
+}
