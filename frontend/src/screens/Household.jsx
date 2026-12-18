@@ -22,7 +22,7 @@ export default function Household() {
         setBusy(false);
       } else {
         await joinHousehold(code.trim().toUpperCase());
-        navigate("/");
+        navigate("/aangan");
       }
     } catch (err) {
       setError(err.message);
@@ -39,7 +39,7 @@ export default function Household() {
             Share this code with your family. They enter it to join the same ledger.
           </p>
           <p className="invite-code">{created.invite_code}</p>
-          <button className="confirm-btn" onClick={() => navigate("/")}>
+          <button className="confirm-btn" onClick={() => navigate("/aangan")}>
             Continue
           </button>
         </div>
