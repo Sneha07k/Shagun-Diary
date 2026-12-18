@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMe } from "../me";
 import { shortDate } from "../format";
+import { currentUserName } from "../identity";
 
 export default function HouseholdInfo() {
   const me = useMe();
@@ -47,6 +48,11 @@ export default function HouseholdInfo() {
       ))}
 
       <Link className="link-btn" to="/household">Join a different ledger</Link>
+      {currentUserName() && (
+        <p className="muted">
+          Signed in as {currentUserName()}. <Link className="link-btn" to="/login">Switch person</Link>
+        </p>
+      )}
     </div>
   );
 }

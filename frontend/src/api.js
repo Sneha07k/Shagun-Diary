@@ -7,17 +7,19 @@ import meNoHousehold from "./mocks/me-no-household.json";
 import householdCreated from "./mocks/households-create.json";
 import householdJoined from "./mocks/households-join.json";
 import entriesText from "./mocks/entries-text.json";
+import { currentUserId } from "./identity";
 
 // Set VITE_API_URL in frontend/.env.local to use the real API.
 // Leave it unset to use the mock files.
 const BASE = import.meta.env.VITE_API_URL;
-// Local API only (sam local with AUTH_MODE=dev): send this user id instead of a token.
-const DEV_USER = import.meta.env.VITE_DEV_USER_ID;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function authHeaders() {
+// Local API (sam local, AUTH_MODE=dev): send the picked user id as X-User-Id.
+// Otherwise send the Cognito ID token. Exported so the Ask and Live clients send the same headers.
+export function authHeaders() {
   const headers = { "Content-Type": "application/json" };
-  if (DEV_USER) headers["X-User-Id"] = DEV_USER;
+  const userId = currentUserId();
+  if (userId) headers["X-User-Id"] = userId;
   else headers.Authorization = `Bearer ${localStorage.getItem("idToken")}`;
   return headers;
 }
