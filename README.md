@@ -1,11 +1,120 @@
 # Shagun Diary 🎁
 
-Speak your shagun envelopes, and Shagun Diary works out *which Sharma ji is which* and tells you *what to give back*.
+**Speak your shagun envelopes. Shagun Diary works out *which Sharma ji is which*, and tells you *what to give back*.**
 
-Built for **Winter Hacks 2026** (WeMakeDevs × AWS), for India's winter wedding season.
+Built for **Winter Hacks 2026** (WeMakeDevs × AWS) on **AWS's open-source tools**: Strands Agents, AWS SAM CLI, Amazon DynamoDB Local.
 
-> 🚧 Work in progress. Setup steps, architecture and results will be added as the build progresses.
+> 🎬 **Demo video:** _link coming_ · 📊 **Evaluation:** [eval/README.md](eval/README.md) · ▶️ **Run it:** [backend/RUN_LOCAL.md](backend/RUN_LOCAL.md)
 
-## Planned AWS stack
+---
 
-Amazon Transcribe · Amazon Bedrock · Strands Agents · AWS Lambda · Amazon API Gateway · Amazon S3 · Amazon EventBridge · Amazon DynamoDB · AWS Amplify Hosting · AWS SAM
+## The moment
+
+Winter is India's wedding season. The night after hosting a wedding, a family sits on the floor with a pile of **shagun envelopes**. One person reads out *"Sharma ji Rohini wale, ikkis sau"* and someone writes it into a notebook, envelope after envelope, often for hours.
+
+That notebook matters for years. Before every wedding they attend, the family asks: ***"Inke yahan kitna dena hai?"*** ("How much do we give here?") The answer depends on what that family gave them. Giving too little, or forgetting someone, causes real embarrassment.
+
+**Who it's for:** whoever keeps the family's *lena-dena* (gift-exchange) record, usually a parent, on counting night and before every wedding they attend.
+
+**Why existing apps don't solve it:** the shagun apps we found are manual diaries. You type every name and amount, they create duplicate entries for the same family, and you search by hand.
+
+## What it does
+
+| | |
+|---|---|
+| 🎙️ **Live counting** | Read envelopes aloud in Hindi, English or Hinglish. Each one becomes an entry as you speak. Say *"agla"* to move to the next |
+| 🧠 **Understands how families talk** | *"Sharma ji Rohini wale ikkis sau aur mithai"* → surname Sharma, from Rohini, ₹2,100, plus sweets. Handles *"dhai hazaar"*, *"Pinky ke sasural wale"* and Devanagari |
+| 🔍 **"Which Sharma ji?"** | Matches each envelope to the right family, and **asks you when it isn't sure** instead of guessing |
+| ✅ **Review in one tap** | The best match is pre-selected, with the reasons shown (*"same surname, same locality (Rohini)"*). Fix an amount or pick another family |
+| 📒 **Family ledger** | Every family's history of gifts received and given, shared by the whole household |
+| 💬 **"Kitna dena hai?"** | Ask in plain Hinglish, and get an answer based on your ledger, with its sources |
+| 📱 **Installable** | Mobile-first web app (PWA) with an on-screen Hindi keyboard |
+
+## Where AWS fits
+
+| AWS tool | What it does here |
+|---|---|
+| **Strands Agents** (AWS open source) | Runs the AI: turns each spoken envelope into structured fields (using the model provider's native structured output), and runs the "kitna dena hai?" agent with tools that read the ledger |
+| **AWS SAM CLI** | Defines the whole backend (API routes, Lambda functions, table) in one [`template.yaml`](backend/template.yaml), and runs it locally with `sam local start-api` |
+| **Amazon DynamoDB Local** | Stores households, families, aliases, sessions and entries, with the same table design as DynamoDB in AWS |
+| **AWS Lambda** (Python 3.13) | Each API route is a Lambda handler, run in Lambda containers by SAM |
+
+**Built for the AWS cloud; running locally.** The same template deploys to AWS (API Gateway, Lambda, DynamoDB, Cognito) with `sam deploy`, and extraction switches from the local model to **Amazon Bedrock** with one setting (`MODEL_PROVIDER=bedrock`). During the hackathon, our new AWS account couldn't open any console service (every page redirected back to the account's Projects page), so we built and ran everything on AWS's open-source tools instead, as the rules allow.
+
+```mermaid
+flowchart LR
+    A["📱 App (React PWA)<br/>speech → text"] -->|HTTP| B["AWS SAM CLI<br/>sam local start-api"]
+    B --> C["Lambda handlers<br/>(Python)"]
+    C --> D["Extraction<br/>Strands Agents → local LLM<br/>+ rule-based checks"]
+    C --> E["Resolver<br/>'which Sharma ji?'"]
+    C --> F[("Amazon DynamoDB Local")]
+    C --> G["'Kitna dena hai?' agent<br/>Strands Agents + ledger tools"]
+    D -.->|"MODEL_PROVIDER=bedrock"| H["Amazon Bedrock<br/>(cloud)"]
+```
+
+## The hard part: "which Sharma ji?"
+
+People don't say full names. They say *"Sharma ji Rohini wale"*, *"Rakesh uncle"*, *"Pinky ke sasural wale"*, *"शर्मा जी"*. The same family appears under many descriptions over the years, and two **different** families can both be "Sharma ji".
+
+1. **The LLM only reads the speech.** It extracts fields and never decides who the person is, because it could invent a confident match nobody can check.
+2. **We don't trust its output blindly.** Rules fix what small models get wrong (honorifics stored as names, *"mama"* as a surname), and our own Hindi amount parser cross-checks every number.
+3. **Matching is deterministic and explainable.** Names are normalised the way Hindi is *pronounced*, not just spelled: *Sharmaa*, *Sarma* and *शर्मा* become the same key, and छाबड़ा is read as "Chhabra", not "Chhabara". Every family is scored on surname, first name, place, relation and how it was described before. **Contradictions count against a match; a missing detail is neutral.**
+4. **A wrong merge is worse than a duplicate.** It links automatically only when the match is strong *and* clearly ahead of the next one. Otherwise it **asks**, and every answer teaches it: the next *"Sharma ji Rohini wale"* links by itself.
+
+## Results
+
+Measured, not claimed. The method and every mistake are in [eval/README.md](eval/README.md).
+
+| | Result |
+|---|---|
+| **Resolver:** wrong merges (linked to the wrong family) | **0%** (40 utterances) |
+| **Resolver:** duplicates (new family when one existed) | **2.5%**, down from 22.5% after a fix the evaluation found |
+| **Extraction** (llama3.2:3b, local CPU): names, places, relations | **83%** on 30 held-out utterances |
+| **Extraction:** amounts | **100%** on 30 held-out utterances |
+
+Rules were tuned on 10 utterances and the remaining 30 were held out. **Limitation:** the utterances are synthetic text written by the team, not recorded speech.
+
+## Run it
+
+Everything runs on one laptop, with no AWS account needed. Full steps: **[backend/RUN_LOCAL.md](backend/RUN_LOCAL.md)**.
+
+```
+ollama pull llama3.2:3b        # the local model (about 2 GB)
+.\start-local.ps1              # DynamoDB Local + sam local + the app (Windows)
+./start-local.sh               # macOS / Linux
+```
+
+You need Docker Desktop (or Finch), AWS SAM CLI, Python 3.13, Node 20+ and [Ollama](https://ollama.com). Plan for about 8 GB of free memory: Docker plus the API need about 3 GB, and the model about 2.5 GB.
+
+Tests: `cd backend` then `.venv\Scripts\python -m pytest`.
+
+## Repository
+
+```
+backend/
+  template.yaml            SAM: API routes, Lambda functions, DynamoDB table
+  src/extraction/          speech text → fields (Strands Agents, rules, Hindi amount parser)
+  src/resolver/            "which Sharma ji?" (normalise, score, decide, learn)
+  src/agent/               "kitna dena hai?" agent and its ledger tools
+  src/handlers/            Lambda handlers for every API route
+  src/storage/             DynamoDB access
+  scripts/start_local.py   one-command local run
+frontend/                  React + Vite PWA (screens, live counting, ask)
+eval/                      resolver and extraction evaluations
+```
+
+## Team
+
+| | Built |
+|---|---|
+| **Sneha Kuriyal** (lead) | Identity resolver, extraction (Strands Agents), evaluations |
+| **Samidha Joshi** | SAM template, API and Lambda handlers, DynamoDB storage, households, local run |
+| **Tanishka Gupta** | App: all screens, review flow, household sharing, PWA |
+| **Ishita Shinghari** | Live counting, envelope splitting, misheard-amount checks, Hindi keyboard, "kitna dena hai?" agent |
+
+## Limitations and next steps
+
+- **Evaluated on synthetic text.** Next: recorded utterances from real counting nights.
+- **A 3B model on CPU takes about 15 s per envelope.** Deployed on Bedrock this would be much faster. Live counting hides most of the wait by processing each envelope as soon as it's read.
+- **Relation synonyms:** *"Pinky ki saas"* doesn't yet match a family recorded as *"Pinky ke sasural wale"*.
+- **Cloud deployment** (`sam deploy` plus Bedrock and Cognito) is written but untested, because of the AWS account issue.
