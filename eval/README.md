@@ -1,4 +1,13 @@
-# Resolver evaluation
+# Evaluation
+
+Two evaluations, both on the same 40 synthetic utterances:
+
+1. **Resolver:** given the extracted fields, does it pick the right family?
+2. **Extraction:** does a local model, through Strands Agents, pull the right fields out of the spoken words?
+
+---
+
+# 1. Resolver evaluation
 
 Measures how well the identity resolver answers "which Sharma ji is this?".
 
@@ -36,3 +45,48 @@ Each line has the extracted fields (`mention`) and the correct answer (`expected
 The remaining duplicate ("Pinky ki saas" vs the family recorded as "Pinky ke sasural wale") needs relation synonyms. That's a known limitation.
 
 **Auto-link threshold:** on this set, lowering it from 0.85 to 0.70 would cut the ask rate to about 42% with no wrong merges. We kept 0.85 because the synthetic set has no case of a *new* family that shares a surname and locality with an existing one ("a different Sharma from Rohini"), and that is exactly the case a lower threshold would get wrong. We'll revisit this with real data.
+
+---
+
+# 2. Extraction evaluation
+
+```
+backend\.venv\Scripts\python eval\run_extraction_eval.py llama3.2:3b --limit 10    # tuning split
+backend\.venv\Scripts\python eval\run_extraction_eval.py llama3.2:3b --skip 10     # held-out split
+```
+
+Each utterance goes through `extract_entries()` with a real local model (Ollama, through Strands Agents). We check the identity fields (first name, surname, place, relation, linked person) and the amount against the labels. Utterances are also sent in batches of five as one transcript, to check that envelopes are split correctly.
+
+- A single spoken name may land in either the first-name or surname slot. The resolver checks both, so the eval does too.
+- Labelled amounts were derived from the words and checked by hand.
+- Run on an 8 GB laptop, CPU only, with other apps open.
+
+## Method: tune on 10, report on 30
+
+The first 10 utterances were used to find and fix mistakes. The other 30 were **not looked at** until the final run, and **no rules were added after seeing them**.
+
+On the tuning split, both 3B models got only **2/10** utterances' names right. The mistakes followed patterns: honorifics stored as names ("ji" as a relation, "uncle" as a surname), relation words as names ("mama" as a surname), "Pinky ke sasural wale" read as surname "Pinky", and "gyarah hazaar" returned as 180000. Instead of trusting the model, we added rule-based cleanup after it ([`tidy.py`](../backend/src/extraction/tidy.py)). When the amount parser fully understands the spoken words and the model disagrees, the parser wins and the entry is flagged. The resolver also checks a lone name against both slots.
+
+## Results (held-out split, 30 utterances)
+
+| Model | Names, places, relations all correct | Amount correct | Batches split correctly | Time per envelope |
+|---|---|---|---|---|
+| **llama3.2:3b** (chosen) | **25/30 (83%)** | **30/30** | 5/6 | 15.2 s |
+| qwen2.5:3b | 23/30 (77%) | 30/30 | 5/6 (one envelope dropped) | 12.1 s |
+
+For comparison, on the tuning split *before* the cleanup, both models scored 2/10 on names. After it, llama3.2:3b scored 10/10 and qwen2.5:3b 8/10, but those numbers are optimistic, because the rules were written against those cases.
+
+**We chose llama3.2:3b** for better names and no dropped envelopes. qwen2.5:3b is about 20% faster.
+
+## Known mistakes (left unfixed, to keep the held-out set honest)
+
+| Said | Mistake | Effect in the app |
+|---|---|---|
+| "Singh sahab…", "Khanna sahab…" | "sahab" garbled to a relation "sabha" | a weak, wrong relation; the review screen shows it |
+| "Suresh Sharma Rohini", "राकेश शर्मा जी" | first name dropped | the resolver asks instead of auto-linking; "Suresh" might be offered Rakesh Sharma as a candidate, which the user rejects |
+| "Neha didi ke sasural wale" | "didi" read as a locality "did" | locality conflict lowers scores; no wrong merge |
+| Batch of 5 starting "Aggarwal ji Karol Bagh 1100" | first amount read as 2100 | wrong amount on review screen; the user corrects it |
+
+None of these can cause a silent wrong merge on their own, because the resolver only auto-links on strong, uncontradicted evidence, and every entry passes through the review screen.
+
+**Limitations:** synthetic utterances, typed rather than spoken (no speech-recognition errors), and a 40-item set. Real recorded utterances are the next step.

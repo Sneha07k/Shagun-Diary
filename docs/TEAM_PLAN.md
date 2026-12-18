@@ -250,7 +250,7 @@ Keep the right lines, delete the markers, then `git add <file>` and `git commit`
 
 **Trigger:** if AWS console access still isn't working at **Thu 17 Dec, 9 PM**, we switch to this plan. If access is fixed later, we switch pieces back to the cloud one at a time. The code is built so each part can be swapped.
 
-**Eligibility:** the rules say using AWS open-source tools *or* AWS services is mandatory, and local and deployed projects are scored "with the same care". Strands Agents, SAM CLI, LocalStack and Finch are on the hackathon's list of allowed tools. (We've asked the organisers on Discord to confirm.)
+**Eligibility:** the rules say using AWS open-source tools *or* AWS services is mandatory, and local and deployed projects are scored "with the same care". Strands Agents, SAM CLI and Finch are on the hackathon's list of allowed tools; DynamoDB Local is AWS's own downloadable DynamoDB. (We've asked the organisers on Discord to confirm.)
 
 ### What changes
 
@@ -258,8 +258,8 @@ Keep the right lines, delete the markers, then `git add <file>` and `git commit`
 |---|---|---|
 | LLM (extraction + agent) | Bedrock | **Strands Agents** with a local model through **Ollama** (switching back to Bedrock = change the Strands model provider) |
 | API + Lambdas | API Gateway + Lambda | Same `template.yaml`, run with **SAM CLI** (`sam local start-api`) |
-| Containers for SAM/LocalStack | — | **Finch** (AWS open-source) or Docker Desktop |
-| Storage | DynamoDB + S3 | **LocalStack** (DynamoDB + S3) |
+| Containers for SAM / DynamoDB Local | — | **Finch** (AWS open-source) or Docker Desktop |
+| Storage | DynamoDB + S3 | **DynamoDB Local** (AWS's downloadable DynamoDB); no S3 needed without audio uploads |
 | Speech-to-text | Transcribe | Browser speech recognition (Web Speech API, `hi-IN` / `en-IN`) → text → `POST /entries/text` |
 | Pipeline | S3 → Transcribe → EventBridge → Lambda | Synchronous: text → extract → resolve → save (simpler) |
 | Login | Cognito | Dropped; simple household picker |
@@ -276,8 +276,8 @@ Keep the right lines, delete the markers, then `git add <file>` and `git commit`
 - Eval, integration and PR merges as before
 
 **Samidha**
-- Install **Finch** (or Docker Desktop) + **SAM CLI** + **LocalStack**
-- Same `template.yaml` and handlers; run with `sam local start-api` against LocalStack
+- Install **Finch** (or Docker Desktop) + **SAM CLI** + **DynamoDB Local** (done: `samidha/start-local`, `start-local.ps1`)
+- Same `template.yaml` and handlers; run with `sam local start-api` against DynamoDB Local
 - Replace the Transcribe/EventBridge chain with the synchronous `/entries/text` pipeline
 - A single start script (`start-local`) that brings everything up, so anyone on the team can run the app
 - Keep pushing on the AWS access issue (Support + Discord); keep `sam deploy` working for when it's fixed
@@ -297,4 +297,4 @@ Keep the right lines, delete the markers, then `git add <file>` and `git commit`
 - Check laptop RAM: about 8 GB free for a 7–8B model; otherwise use a smaller 3–4B model
 
 ### Video and writeup
-The architecture slide names each AWS open-source tool and its job: **Strands Agents** runs extraction and the agent, **SAM CLI** runs the API and Lambda functions, **LocalStack** provides DynamoDB and S3, **Finch** runs the containers. Say plainly why: "built to deploy on AWS; run locally with AWS's open-source tools."
+The architecture slide names each AWS open-source tool and its job: **Strands Agents** runs extraction and the agent, **SAM CLI** runs the API and Lambda functions, **DynamoDB Local** stores the ledger, **Finch** runs the containers. Say plainly why: "built to deploy on AWS; run locally with AWS's open-source tools."
