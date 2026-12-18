@@ -1,3 +1,4 @@
+import { authHeaders } from "../../api";
 import mocks from "./mock-ask.json";
 
 // Same convention as src/api.js: set VITE_API_URL to use the real API,
@@ -12,10 +13,7 @@ export async function ask(question) {
   }
   const res = await fetch(BASE + "/ask", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("idToken")}`,
-    },
+    headers: authHeaders(),
     body: JSON.stringify({ question }),
   });
   const body = await res.json();

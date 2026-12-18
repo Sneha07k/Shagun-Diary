@@ -1,16 +1,16 @@
 /* Colours follow src/index.css (Tanishka's app shell). */
 
 .ask h2 { margin-bottom: 4px; }
-.ask h3 { font-size: 14px; color: #7a6a58; margin: 16px 0 6px; }
-.ask-hint { color: #7a6a58; font-size: 14px; margin-bottom: 12px; }
+.ask h3 { font-size: 14px; color: var(--muted); margin: 16px 0 6px; }
+.ask-hint { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
 
 .ask-form { display: flex; gap: 8px; margin-bottom: 12px; }
-.ask-form input { flex: 1; min-width: 0; padding: 12px; border: 1px solid #e6d9c8; border-radius: 10px; font-size: 16px; background: #fff; color: #2b2118; }
+.ask-form input { flex: 1; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; background: #fff; color: var(--ink); }
 .ask-form button {
   padding: 0 18px;
   border: none;
   border-radius: 10px;
-  background: #b3261e;
+  background: var(--primary);
   color: #fff;
   font-weight: 600;
 }
@@ -18,24 +18,24 @@
 .ask-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .ask-chips button {
   padding: 8px 12px;
-  border: 1px solid #e6d9c8;
+  border: 1px solid var(--line);
   border-radius: 999px;
   background: #fff;
-  color: #2b2118;
+  color: var(--ink);
   font-size: 14px;
   text-align: left;
 }
 
 /* Hindi keyboard toggle (keyboard styles live in ../live/hindiKeyboard.css). */
-.ask-form .hk-toggle { padding: 0 12px; border: 1px solid #b3261e; background: #fff; color: #b3261e; font-weight: 400; }
-.ask-form .hk-toggle.on { background: #b3261e; color: #fff; }
+.ask-form .hk-toggle { padding: 0 12px; border: 1px solid var(--primary); background: #fff; color: var(--primary); font-weight: 400; }
+.ask-form .hk-toggle.on { background: var(--primary); color: #fff; }
 
-.ask-error { color: #b3261e; font-size: 14px; }
+.ask-error { color: var(--primary); font-size: 14px; }
 
-.ask-result { padding: 16px; background: #fff; border: 1px solid #e6d9c8; border-radius: 12px; }
-.ask-amount { font-size: 36px; font-weight: 700; color: #b3261e; margin-bottom: 4px; }
+.ask-result { padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.ask-amount { font-size: 36px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
 
 .ask-sources { list-style: none; font-size: 14px; }
 .ask-sources li { display: flex; gap: 8px; padding: 6px 0; border-top: 1px solid #f4efe9; }
-.ask-sources li span:nth-child(2) { flex: 1; color: #7a6a58; }
+.ask-sources li span:nth-child(2) { flex: 1; color: var(--muted); }
 .ask-src-amount { font-weight: 600; }

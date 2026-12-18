@@ -1,7 +1,7 @@
 """Ask the agent a question against sample_ledger.json:
 
     cd backend/src
-    set FAKE_AGENT=1                       (offline; or set BEDROCK_MODEL_ID + AWS_REGION for the real agent)
+    set FAKE_AGENT=1                       (offline; for the real agent see README.md: Ollama or Bedrock)
     python -m agent "Sharma ji Rohini wale ko kitna dena hai?"
 """
 
