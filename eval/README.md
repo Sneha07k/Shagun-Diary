@@ -1,9 +1,8 @@
 # Evaluation
 
-Two evaluations, both on the same 40 synthetic utterances:
-
-1. **Resolver:** given the extracted fields, does it pick the right family?
-2. **Extraction:** does a local model, through Strands Agents, pull the right fields out of the spoken words?
+1. **Resolver:** given the extracted fields, does it pick the right family? (40 synthetic utterances)
+2. **Extraction:** does a local model, through Strands Agents, pull the right fields out of the spoken words? (same 40)
+3. **Real utterances:** 15 envelopes as family members actually described them, including self-corrections
 
 ---
 
@@ -90,3 +89,39 @@ For comparison, on the tuning split *before* the cleanup, both models scored 2/1
 None of these can cause a silent wrong merge on their own, because the resolver only auto-links on strong, uncontradicted evidence, and every entry passes through the review screen.
 
 **Limitations:** synthetic utterances, typed rather than spoken (no speech-recognition errors), and a 40-item set. Real recorded utterances are the next step.
+
+---
+
+# 3. Real utterances from family
+
+```
+backend\.venv\Scripts\python eval\run_hard_cases.py llama3.2:3b
+```
+
+[`hard_cases.jsonl`](hard_cases.jsonl) holds **15 utterances collected from family members**: how they actually describe envelopes on counting night, written down as said. They're much longer and messier than our synthetic set. Five of them contain a **self-correction** (*"ek sau ek nahi, gyarah sau"*, *"Dwarka wale Sharma nahi, Rohini wale"*). Since that's a real feature of how people talk, we report it separately rather than dropping it.
+
+Each is checked for what matters on counting night: the right number of envelopes with the right amounts, whether the main name or relation was captured, whether the right place was kept after a negation, and whether unsure entries were flagged for review. **No rules were changed after seeing these.**
+
+## Results (llama3.2:3b)
+
+| | Normal (10) | Self-corrections (5) |
+|---|---|---|
+| Envelopes and amounts correct | **8/10** | 2/5 |
+| Key name or relation captured | **10/10** | **5/5** |
+| Right place kept after "X wale nahi, Y wale" | — | **2/2** |
+| Flagged for review when the speaker was unsure | — | 2/3 |
+
+It identified **the right person in 15 of 15**, including long conversational sentences (*"Arey ye Sharma ji ke yahan se aaya hai, Rohit ke papa wale, gyarah hazaar"*).
+
+## What failed
+
+| Said | What happened |
+|---|---|
+| "…ek ikyavan sau ka aur ek gyarah sau ka" (two envelopes in one sentence) | read as one envelope with no amount; flagged for review |
+| "…gyarah sau ek diye hain" / "Ek sau ek nahi ji, gyarah sau ek" | no amount, although our parser understands the words: the model didn't pass the spoken amount on |
+| "…paanch sau ek" (₹501) | returned **25**, not flagged |
+| "Ye shayad Sharma ji ka hai, nahi nahi, Verma ji ka hai" (no amount said) | ⚠️ the model **invented ₹2,100 and "Rohini"**, not flagged |
+
+**The last row is a hallucination.** It's the main reason every entry goes through the review screen, with the amount editable, before anything is saved. Extraction makes a draft; the family confirms it.
+
+**Next steps:** when the model returns no amount, fall back to parsing the transcript text; handle "X nahi, Y" corrections; split "ek … aur ek …" into two envelopes. We haven't done these yet, so the numbers above stay a fair test.
