@@ -5,6 +5,7 @@ one side doesn't mention it. Missing information is never a contradiction:
 "Sharma ji" with no locality can still be Rakesh Sharma from Rohini.
 """
 
+from dataclasses import replace
 from typing import Optional
 
 from jellyfish import jaro_winkler_similarity
@@ -60,10 +61,31 @@ def alias_key(mention: Mention) -> str:
     return " ".join(parts)
 
 
+def _place_lone_name(mention: Mention, family: Family) -> Mention:
+    """A single spoken name ("Sunita bua", "Rakesh uncle") can be a first name or a surname.
+
+    Speech doesn't say which, and extraction often guesses wrong, so a lone name is
+    compared against whichever of the family's names it matches.
+    """
+    given, surname = _present(mention.given_name), _present(mention.surname)
+    if given == surname:
+        return mention
+    name = mention.given_name if given else mention.surname
+    key = phonetic_key(name)
+    if surname and family.given_names and any(_similar(key, phonetic_key(g)) for g in family.given_names) \
+            and not (_present(family.surname) and _similar(key, phonetic_key(family.surname))):
+        return replace(mention, given_name=name, surname=None)
+    if given and _present(family.surname) and _similar(key, phonetic_key(family.surname)):
+        return replace(mention, given_name=None, surname=name)
+    return mention
+
+
 def score_family(mention: Mention, family: Family) -> Candidate:
     score = 0.0
     conflicts = 0
     reasons: list[str] = []
+    key = alias_key(mention)  # how it was said, before any per-family reading of a lone name
+    mention = _place_lone_name(mention, family)
 
     if _present(mention.surname) and _present(family.surname):
         said, known = phonetic_key(mention.surname), phonetic_key(family.surname)
@@ -78,7 +100,6 @@ def score_family(mention: Mention, family: Family) -> Candidate:
             conflicts += 1
             reasons.append(f"different surname ({family.surname})")
 
-    key = alias_key(mention)
     if key and key in family.aliases:
         score += ALIAS_MATCH
         reasons.append("described this way before")

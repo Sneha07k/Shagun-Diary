@@ -1,12 +1,13 @@
 """Validate the model's output and turn it into Mentions.
 
-The model's output is never trusted blindly: structure is checked, and amounts
-are cross-checked against our own parser.
+The model's output is never trusted blindly: structure is checked, amounts are
+cross-checked against our own parser, and identity fields are tidied by rules.
 """
 
 from typing import Any, Optional
 
 from extraction.amounts import parse_amount
+from extraction.tidy import tidy_identity
 from models import Mention
 
 
@@ -30,7 +31,9 @@ def _amount(entry: dict) -> tuple[Optional[int], bool]:
     if claimed is not None and claimed <= 0:
         return None, True
     if said is not None and claimed is not None and said != claimed:
-        return claimed, True  # model and parser disagree: let the user check
+        # Small models slip on number words ("gyarah hazaar" → 180000); the parser only
+        # answers when it fully understands the words, so prefer it, and still flag it.
+        return said, True
     if claimed is None and said is not None:
         return said, False
     if claimed is not None and said is None and _text(entry.get("amount_spoken")):
@@ -53,16 +56,13 @@ def mentions_from_output(data: Any) -> list[Mention]:
         amount, review = _amount(entry)
         direction = entry.get("direction") if entry.get("direction") in ("received", "given") else "received"
         items = [i.strip() for i in entry.get("items") or [] if isinstance(i, str) and i.strip()]
-        has_identity = any(_text(entry.get(f)) for f in ("given_name", "surname", "relation", "linked_person"))
+        identity = tidy_identity({**{f: _text(entry.get(f)) for f in entry}, "raw_text": raw_text})
+        has_identity = any(identity[f] for f in ("given_name", "surname", "relation", "linked_person"))
 
         mentions.append(Mention(
             raw_text=raw_text,
             direction=direction,
-            given_name=_text(entry.get("given_name")),
-            surname=_text(entry.get("surname")),
-            locality=_text(entry.get("locality")),
-            relation=_text(entry.get("relation")),
-            linked_person=_text(entry.get("linked_person")),
+            **identity,
             amount=amount,
             items=items,
             # Nothing to identify the giver, or nothing given at all: a human should look
