@@ -9,6 +9,7 @@ import NotFound from "./screens/NotFound";
 import Record from "./screens/Record";
 import Review from "./screens/Review";
 import Ledger from "./screens/Ledger";
+import Calendar from "./screens/Calendar";
 import FamilyDetail from "./screens/FamilyDetail";
 import LiveCounting from "./features/live/LiveCounting";
 import Ask from "./features/ask/Ask";
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/ask" element={<Ask />} />
           <Route path="/review/:sessionId" element={<Review />} />
           <Route path="/ledger" element={<Ledger />} />
+          <Route path="/calendar" element={<Calendar />} />
           <Route path="/families/:id" element={<FamilyDetail />} />
           <Route path="/household-info" element={<HouseholdInfo />} />
         </Route>

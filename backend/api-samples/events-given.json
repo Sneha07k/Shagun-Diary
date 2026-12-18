@@ -1,0 +1,67 @@
+{
+  "note": "Records our shagun as a 'given' entry in the family's ledger. 409 if already recorded; 400 if the event has no family.",
+  "request": {
+    "method": "POST",
+    "path": "/events/evt_5735c5703093/given",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    },
+    "body": {
+      "amount": 2100,
+      "items": [
+        "mithai"
+      ]
+    }
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "event": {
+        "title": "Rakesh ji ki beti ki shaadi",
+        "date": "2026-12-23",
+        "time": "19:00",
+        "kind": "wedding",
+        "family_id": "fam_rakesh0001",
+        "location": "Rohini, Delhi",
+        "remind_days": [
+          3,
+          1
+        ],
+        "event_id": "evt_5735c5703093",
+        "created_by": "4f1c2a9e-sneha-sub",
+        "created_at": "2026-12-18T09:53:37.278+00:00",
+        "notes": "Lehenga ka shagun alag",
+        "given": {
+          "amount": 2100,
+          "by": "4f1c2a9e-sneha-sub",
+          "at": "2026-12-18T15:23:37+05:30",
+          "entry_id": "ent_65bb79190dac"
+        },
+        "days_until": 5,
+        "status": "given",
+        "remind": false,
+        "family": {
+          "family_id": "fam_rakesh0001",
+          "display_name": "Rakesh Sharma",
+          "locality": "Rohini"
+        },
+        "suggestion": null
+      },
+      "entry": {
+        "family_id": "fam_rakesh0001",
+        "family_name": "Rakesh Sharma",
+        "direction": "given",
+        "amount": 2100,
+        "items": [
+          "mithai"
+        ],
+        "raw_text": "Rakesh ji ki beti ki shaadi (2026-12-23)",
+        "event_id": "evt_5735c5703093",
+        "entry_id": "ent_65bb79190dac",
+        "created_by": "4f1c2a9e-sneha-sub",
+        "created_at": "2026-12-18T09:53:37.372+00:00",
+        "sk": "ENTRY#2026-12-18T09:53:37.372+00:00#ent_65bb79190dac"
+      }
+    }
+  }
+}
