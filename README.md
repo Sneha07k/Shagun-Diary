@@ -71,8 +71,10 @@ Measured, not claimed. The method and every mistake are in [eval/README.md](eval
 | **Resolver:** duplicates (new family when one existed) | **2.5%**, down from 22.5% after a fix the evaluation found |
 | **Extraction** (llama3.2:3b, local CPU): names, places, relations | **83%** on 30 held-out utterances |
 | **Extraction:** amounts | **100%** on 30 held-out utterances |
+| **Real utterances from family:** right person identified | **15/15** |
+| **Real utterances:** amounts correct | **8/10** normal, **2/5** with self-corrections (*"ek sau ek nahi, gyarah sau"*) |
 
-Rules were tuned on 10 utterances and the remaining 30 were held out. **Limitation:** the utterances are synthetic text written by the team, not recorded speech.
+Rules were tuned on 10 synthetic utterances and the other 30 were held out. On 15 real utterances, which are longer and messier, the model once **invented an amount nobody said**. That's why every entry is confirmed on the review screen before it's saved.
 
 ## Run it
 
@@ -114,7 +116,7 @@ eval/                      resolver and extraction evaluations
 
 ## Limitations and next steps
 
-- **Evaluated on synthetic text.** Next: recorded utterances from real counting nights.
+- **Real speech is harder.** People correct themselves (*"ek sau ek nahi, gyarah sau"*) and say two envelopes in one sentence; extraction handles these poorly so far. Next: parse amounts from the transcript when the model misses them, and handle "X nahi, Y" corrections.
 - **A 3B model on CPU takes about 15 s per envelope.** Deployed on Bedrock this would be much faster. Live counting hides most of the wait by processing each envelope as soon as it's read.
 - **Relation synonyms:** *"Pinky ki saas"* doesn't yet match a family recorded as *"Pinky ke sasural wale"*.
 - **Cloud deployment** (`sam deploy` plus Bedrock and Cognito) is written but untested, because of the AWS account issue.
