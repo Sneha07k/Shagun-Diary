@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { getMe } from "../api";
 import { MeContext } from "../me";
+import { welcomeSeen } from "../welcome";
 
 // Every app screen needs a household. A new user is sent to /household first.
 export default function RequireHousehold() {
@@ -22,6 +23,7 @@ export default function RequireHousehold() {
       });
   }, []);
 
+  if (!welcomeSeen()) return <Navigate to="/welcome" replace />;
   if (state === "loading") return <p className="muted center-note">Loading...</p>;
   if (state === "none") return <Navigate to="/household" replace />;
   if (state === "signin") return <Navigate to="/login" replace />;
