@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createEntriesFromText } from "../api";
+import Greeting from "../components/Greeting";
 
 const EXAMPLE =
   "Sharma ji Rohini wale, ikkis sau aur mithai ka dabba. Sharma uncle, gyarah sau. Sunita bua, ikyavan sau. Pinky ke sasural wale, do hazaar ek sau. Rakesh Sharma ji Rohini se, paanch hazaar ek sau.";
@@ -30,7 +31,13 @@ export default function Record() {
 
   return (
     <form onSubmit={onSubmit}>
-      <h2 className="page-title">Add envelopes</h2>
+      <Greeting />
+      <div className="banner">
+        <span className="banner-tag">COUNTING NIGHT</span>
+        <h2 className="banner-title">Counting night, solved.</h2>
+        <p>Read the envelopes aloud or type them in. When two families look alike, we ask instead of guessing.</p>
+      </div>
+      <h3 className="section-title serif">Add envelopes</h3>
       <p className="muted">
         Type or paste what was read out, for example "Sharma ji Rohini wale, ikkis sau".
         You can check every entry before it is saved.
