@@ -6,7 +6,7 @@ export default function NotFound() {
     <Scene>
       <h2 className="page-title">Page not found</h2>
       <p className="muted">That address does not exist.</p>
-      <Link className="link-btn" to="/">Back to the Aangan</Link>
+      <Link className="link-btn" to="/aangan">Back to the Aangan</Link>
     </Scene>
   );
 }
