@@ -1,10 +1,10 @@
 """POST /ask {"question"}: "Kitna dena hai?" — how much shagun to give a family, with sources.
 
 Returns {answer, suggested_amount, family, candidates, sources, mode}.
-FAKE_AGENT=1 answers offline (no Bedrock). Owner: Ishita.
+FAKE_AGENT=1 answers offline (no model). Owner: Ishita.
 """
 
-from agent.service import answer
+from agent.service import ModelUnavailable, answer
 from handlers.http import ApiError, api, store
 from models import Family
 
@@ -29,4 +29,7 @@ def handler(request):
     question = request.require("question")
     if len(question) > MAX_CHARS:
         raise ApiError(400, f"question is longer than {MAX_CHARS} characters")
-    return {"question": question, **answer(question, StoreLedger(request.household_id()))}
+    try:
+        return {"question": question, **answer(question, StoreLedger(request.household_id()))}
+    except ModelUnavailable as err:
+        raise ApiError(503, str(err)) from err

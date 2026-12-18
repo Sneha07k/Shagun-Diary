@@ -1,3 +1,4 @@
+import { authHeaders } from "../../api";
 import { hasAmount } from "./splitEnvelopes";
 
 // Same convention as src/api.js: set VITE_API_URL to use the real API,
@@ -8,10 +9,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function post(path, payload) {
   const res = await fetch(BASE + path, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("idToken")}`,
-    },
+    headers: authHeaders(),
     body: JSON.stringify(payload),
   });
   const body = await res.json();
