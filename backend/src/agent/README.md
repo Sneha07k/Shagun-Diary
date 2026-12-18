@@ -7,9 +7,9 @@ with the past entries it used as sources. Never invents an amount: no history, n
 |---|---|
 | `suggest.py` | Amount rule: their latest gift to us, rounded up to a customary amount (1,100 / 2,100 / 5,100 …). |
 | `tools.py` | `search_families` (Sneha's `resolve()`), `get_history`, `suggest_for`. Plain Python. |
-| `offline.py` | Answers without a model (`FAKE_AGENT=1`): finds ledger names in the question, runs the tools. |
-| `assistant.py` | The real agent: Strands Agents + Bedrock, or a local Ollama model (`MODEL_PROVIDER=ollama`). Same tools, same response shape. |
-| `service.py` | `answer(question, ledger)`: picks offline or the real agent. Handlers call only this. |
+| `offline.py` | Answers without a model (`FAKE_AGENT=1`): finds ledger names in the question, runs the tools. `answer_for()` (lookup, amount, sentence) is shared with `assistant.py`. |
+| `assistant.py` | With a model: the model (same as extraction, `extraction/strands_client.py`: local Ollama or Bedrock) only reads *who* the question is about, through Strands structured output. `answer_for()` does the rest, so every amount comes from the ledger. |
+| `service.py` | `answer(question, ledger)`: picks offline or the model. Handlers call only this. |
 | `ledger.py` | What the agent reads. `handlers/ask.py` adapts Samidha's Store to it. |
 | `sample_ledger.json` | Made-up household for local runs and the frontend mocks. |
 | `eval/` | 32 labelled questions, scored for wrong advice and accuracy: `python -m agent.eval`. Results in `eval/README.md`. |
@@ -30,15 +30,17 @@ set FAKE_AGENT=1
 python -m agent "Sharma ji Rohini wale ko kitna dena hai?"
 ```
 
-For the real agent, unset `FAKE_AGENT`, then either:
+With a model, unset `FAKE_AGENT`, then either:
 
-- **Ollama (Plan B):** install Ollama, `ollama pull <model>` (it must support tools),
-  `pip install "strands-agents[ollama]"`, then `set MODEL_PROVIDER=ollama` and `set OLLAMA_MODEL=<model>`.
-  `OLLAMA_HOST` defaults to `http://localhost:11434`.
+- **Ollama (Plan B):** install Ollama, `ollama pull llama3.2:3b`, `pip install "strands-agents[ollama]"`,
+  then `set MODEL_PROVIDER=ollama`. `OLLAMA_MODEL` (default `llama3.2:3b`), `OLLAMA_HOST` and
+  `OLLAMA_NUM_CTX` are read by `model_from_env()`, shared with extraction.
 - **Bedrock:** `pip install strands-agents`, set `BEDROCK_MODEL_ID` and `AWS_REGION`, and have AWS credentials configured.
 
-If Ollama isn't running or the model isn't pulled, `/ask` returns **503** saying which, rather than
-falling back to offline answers (so a demo can't quietly run without the model).
+Questions whose words match the ledger are answered without the model. For the others, if Ollama
+isn't running or the model isn't pulled, `/ask` returns **503** saying which, rather than quietly
+answering without the model. Eval results with llama3.2:3b, and why it isn't a tool-calling agent:
+`eval/README.md`.
 
 ## API: `POST /ask` (`handlers/ask.py`)
 

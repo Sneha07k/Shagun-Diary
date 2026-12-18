@@ -1,8 +1,8 @@
-"""Answer "kitna dena hai?" without Bedrock (FAKE_AGENT=1).
+"""Answer "kitna dena hai?" without a model (FAKE_AGENT=1).
 
 Picks names, localities and relations out of the question by looking them up in
-the ledger, then runs the same tools the real agent uses. Good enough for local
-development and the frontend; the Bedrock agent handles free-form questions.
+the ledger, then runs the tools. answer_for() is shared with the model path
+(assistant.py), which only replaces how the question is read.
 """
 
 from typing import Optional
@@ -48,8 +48,12 @@ def describe(ledger: Ledger, question: str) -> dict:
 
 
 def answer_offline(question: str, ledger: Ledger) -> dict:
-    out = {"answer": "", "suggested_amount": None, "family": None, "candidates": [], "sources": [], "mode": "offline"}
-    described = describe(ledger, question)
+    return answer_for(describe(ledger, question), ledger, mode="offline")
+
+
+def answer_for(described: dict, ledger: Ledger, mode: str) -> dict:
+    """Look the described family up and answer. Every amount in the answer comes from the ledger."""
+    out = {"answer": "", "suggested_amount": None, "family": None, "candidates": [], "sources": [], "mode": mode}
     if not any(described.values()):
         out["answer"] = ("Ledger mein is naam ki koi family nahi mili, so there is no history to suggest from. "
                          "Naam ya jagah ke saath poochho, jaise 'Sharma ji Rohini wale'.")

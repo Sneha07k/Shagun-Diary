@@ -30,3 +30,12 @@
 {"q": "Sunita aunty Meerut wali ko kitna?", "expect": "answer", "family": "fam_bua", "amount": 5100, "set": "held_out"}
 {"q": "Vikram ji ko kitna dena hai?", "expect": "answer", "family": "fam_vikram", "amount": 2100, "set": "held_out"}
 {"q": "Ramesh Sharma ko kitna dena hai?", "expect": "unknown", "set": "held_out"}
+{"q": "अग्रवाल जी करोल बाग वाले को कितना?", "expect": "answer", "family": "fam_agarwal", "amount": 3100, "set": "held_out_2"}
+{"q": "पिंकी के ससुराल वालों को कितना देना है?", "expect": "answer", "family": "fam_pinky", "amount": 3100, "set": "held_out_2"}
+{"q": "Jaipur wali mausi ko kitna dein?", "expect": "answer", "family": "fam_kamla", "amount": 1100, "set": "held_out_2"}
+{"q": "Ludhiana wale Singh ji ko kitna?", "expect": "answer", "family": "fam_harpreet", "amount": 2100, "set": "held_out_2"}
+{"q": "Khanna sahab ko kitna dena hai?", "expect": "answer", "family": "fam_mama", "amount": 11000, "set": "held_out_2"}
+{"q": "Verma ji ke bete ki shaadi hai, kitna?", "expect": "answer", "family": "fam_verma", "amount": 501, "set": "held_out_2"}
+{"q": "Dwarka wale ko kitna dena hai?", "expect": "ask", "options": ["fam_sunil", "fam_chhabra"], "set": "held_out_2"}
+{"q": "मेहता जी को कितना?", "expect": "no_history", "family": "fam_mehta", "set": "held_out_2"}
+{"q": "Bansal ji Pitampura wale ko kitna?", "expect": "unknown", "set": "held_out_2"}
