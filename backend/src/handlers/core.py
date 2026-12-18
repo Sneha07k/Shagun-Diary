@@ -33,8 +33,7 @@ class _FakeClient:
 def extract(transcript: str) -> list[Mention]:
     if os.environ.get("FAKE_EXTRACTION") == "1":
         return extract_entries(transcript, client=_FakeClient())
-    from extraction.bedrock_client import BedrockClient
-    return extract_entries(transcript, client=BedrockClient(region=os.environ.get("BEDROCK_REGION") or None))
+    return extract_entries(transcript)  # Sneha's Strands client: Ollama or Bedrock, from MODEL_PROVIDER
 
 
 def match(mention: Mention, families: list[Family]) -> MatchResult:
