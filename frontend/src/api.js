@@ -15,8 +15,8 @@ const BASE = import.meta.env.VITE_API_URL;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Local API (sam local, AUTH_MODE=dev): send the picked user id as X-User-Id.
-// Otherwise send the Cognito ID token.
-function authHeaders() {
+// Otherwise send the Cognito ID token. Exported so the Ask and Live clients send the same headers.
+export function authHeaders() {
   const headers = { "Content-Type": "application/json" };
   const userId = currentUserId();
   if (userId) headers["X-User-Id"] = userId;
