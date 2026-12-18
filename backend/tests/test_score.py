@@ -83,5 +83,24 @@ def test_alias_key_ignores_spelling_and_script():
         alias_key(mention(surname="शर्मा", locality="रोहिणी"))
 
 
+def test_lone_name_in_the_surname_slot_matches_a_first_name():
+    # Extraction put "Sunita" (from "Sunita bua") in surname
+    candidate = score_family(mention(surname="Sunita", relation="bua"), BUA)
+    assert "first name matches" in candidate.reasons
+    assert candidate.conflicts == 0
+
+
+def test_lone_name_in_the_first_name_slot_matches_a_surname():
+    candidate = score_family(mention(given_name="Sharma"), RAKESH)
+    assert "same surname" in candidate.reasons
+    assert candidate.conflicts == 0
+
+
+def test_lone_name_keeps_its_alias_key_as_said():
+    said = mention(surname="Sunita", relation="bua")
+    learned = Family(**{**BUA.__dict__, "aliases": [alias_key(said)]})
+    assert "described this way before" in score_family(said, learned).reasons
+
+
 def test_no_evidence_means_no_candidates():
     assert rank(mention(surname="Kapoor"), LEDGER) == []
