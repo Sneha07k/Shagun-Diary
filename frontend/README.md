@@ -22,12 +22,13 @@ VITE_API_URL=https://<your-api-id>.execute-api.<region>.amazonaws.com/<stage>
 
 Restart `npm run dev`. All network calls live in `src/api.js`; the screens only call its functions.
 
-The deployed API needs a Cognito ID token (stored as `idToken` in localStorage). For the **local** API (`sam local` with `AUTH_MODE=dev`) set `VITE_DEV_USER_ID=<any id>` in `.env.local` instead, and the app sends it as an `X-User-Id` header.
+The deployed API needs a Cognito ID token (stored as `idToken` in localStorage). For the **local** API (`sam local` with `AUTH_MODE=dev`) set `VITE_DEV_USER_ID=<any id>` in `.env.local` instead, and the app sends it as an `X-User-Id` header. A name picked on `/login` is saved in the browser and used first, so several family members can share one running app (`start-local` sets the default user).
 
 ## Screens
 
 | Path | Screen |
 |---|---|
+| `/login` | Plan B sign-in: pick who you are (saved in the browser, sent as `X-User-Id`) |
 | `/household` | Create a family ledger (shows an invite code) or join one with a code |
 | `/` | Record: type or paste entries |
 | `/live` | Live counting (Ishita): speak while envelopes are read |
