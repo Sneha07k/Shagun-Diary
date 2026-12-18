@@ -1,8 +1,10 @@
-"""Try extraction against real Bedrock:
+"""Try extraction against a real model (local Ollama by default):
 
+    ollama serve                      (if Ollama isn't already running)
     cd backend/src
-    set BEDROCK_MODEL_ID=<model id>
     python -m extraction "Sharma ji Rohini wale ikkis sau aur mithai. Sunita bua 5100."
+
+Choose the model with OLLAMA_MODEL, or MODEL_PROVIDER=bedrock + BEDROCK_MODEL_ID.
 """
 
 import json

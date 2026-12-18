@@ -22,8 +22,8 @@ def extract_entries(transcript: str, client: Optional[ModelClient] = None) -> li
     if not transcript or not transcript.strip():
         return []
     if client is None:
-        from extraction.bedrock_client import BedrockClient
-        client = BedrockClient()
+        from extraction.strands_client import StrandsClient
+        client = StrandsClient()  # provider chosen by MODEL_PROVIDER (ollama | bedrock)
 
     for attempt in range(1, ATTEMPTS + 1):
         try:
