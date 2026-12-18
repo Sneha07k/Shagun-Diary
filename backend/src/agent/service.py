@@ -1,9 +1,13 @@
-"""The one entry point handlers call. FAKE_AGENT=1 answers without Bedrock (and without Strands)."""
+"""The one entry point handlers call. FAKE_AGENT=1 answers without a model (and without Strands)."""
 
 import os
 
 from agent.ledger import Ledger
 from agent.offline import answer_offline
+
+
+class ModelUnavailable(Exception):
+    """The model can't be used (e.g. Ollama not running); the message says what to fix."""
 
 
 def answer(question: str, ledger: Ledger) -> dict:

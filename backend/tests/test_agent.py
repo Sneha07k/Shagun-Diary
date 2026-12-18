@@ -101,6 +101,46 @@ def test_strands_tools_record_sources_without_calling_bedrock(ledger):
     assert len(found["sources"]) == 3 and found["suggested_amount"] == 2100
 
 
+@pytest.fixture
+def plan_b(monkeypatch):
+    """MODEL_PROVIDER=ollama, as start-local sets it. Port 1 has no Ollama, so connecting fails fast."""
+    pytest.importorskip("ollama", reason="needs strands-agents[ollama]")
+    monkeypatch.delenv("FAKE_AGENT", raising=False)
+    monkeypatch.setenv("MODEL_PROVIDER", "ollama")
+    monkeypatch.setenv("OLLAMA_HOST", "http://127.0.0.1:1")
+    monkeypatch.setenv("OLLAMA_MODEL", "llama3.2:3b")
+
+
+def test_plan_b_uses_the_ollama_model_from_env(plan_b):
+    from strands.models.ollama import OllamaModel
+
+    from agent.assistant import default_model
+
+    model = default_model()
+    assert isinstance(model, OllamaModel)
+    assert model.host == "http://127.0.0.1:1" and model.get_config()["model_id"] == "llama3.2:3b"
+
+
+def test_plan_b_without_a_model_name_says_so(plan_b, monkeypatch, ledger):
+    from agent.assistant import answer_with_agent
+    from agent.service import ModelUnavailable
+
+    monkeypatch.setenv("OLLAMA_MODEL", "")
+    with pytest.raises(ModelUnavailable, match="OLLAMA_MODEL"):
+        answer_with_agent("Sunita bua ko kitna dena hai?", ledger)
+
+
+def test_ask_says_when_ollama_is_not_running(plan_b, ledger, monkeypatch):
+    from handlers import ask
+
+    monkeypatch.setattr(ask, "StoreLedger", lambda household_id: ledger)
+    monkeypatch.setattr("handlers.http.Request.household_id", lambda self: "hh_test")
+
+    response = ask.handler({"body": json.dumps({"question": "Sunita bua ko kitna dena hai?"})})
+    assert response["statusCode"] == 503
+    assert "not reachable at http://127.0.0.1:1" in json.loads(response["body"])["error"]
+
+
 def test_ask_handler_offline(ledger, monkeypatch):
     ask = pytest.importorskip("handlers.ask", reason="needs Samidha's handlers.http (backend-api PR)")
     monkeypatch.setenv("FAKE_AGENT", "1")
