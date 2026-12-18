@@ -46,7 +46,8 @@ def _provider() -> str:
     return "bedrock" if bedrock_id and bedrock_id != "local" else "ollama"
 
 
-def _model_from_env():
+def model_from_env():
+    """The Strands model to use, from MODEL_PROVIDER / OLLAMA_* / BEDROCK_*. Shared with the agent."""
     provider = _provider()
     if provider == "ollama":
         from strands.models.ollama import OllamaModel
@@ -70,7 +71,7 @@ def _model_from_env():
 
 class StrandsClient:
     def __init__(self, model=None):
-        self.model = model or _model_from_env()
+        self.model = model or model_from_env()
 
     async def _structured(self, system: str, transcript: str) -> _Entries:
         messages = [{"role": "user", "content": [{"text": transcript}]}]
