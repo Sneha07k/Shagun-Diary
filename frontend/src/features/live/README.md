@@ -17,7 +17,7 @@ Transcribe: Transcribe needs the AWS paid plan. Other browsers get a type-it-in 
 | `HindiKeyboard.jsx` | On-screen Hindi keyboard (the अ button next to the type box): quick words (जी, बुआ, मौसी, मामा…), vowels, vowel signs, consonants and 0–9. Hides the phone's own keyboard while open. Shared: Ask uses it too, and any screen can (`<HindiKeyboard value onChange onDone doneLabel />`, styles in `hindiKeyboard.css`). |
 | `useSpeech.js` | Speech recognition hook; restarts after Chrome's silence timeout. |
 | `api.js` | `POST /entries/text` and `POST /photo`. Without `VITE_API_URL` it returns mock sessions. |
-| `photo.js` | 📷 button: shrinks the photo to ≤1600 px JPEG in the browser, then `POST /photo`. The card shows what was read. |
+| `photo.js` | 📷 button (hidden unless `VITE_PHOTOS=1`; Plan B has no photo reader): shrinks the photo to ≤1600 px JPEG in the browser, then `POST /photo`. The card shows what was read. |
 | `preview.html` | Dev-only page with the live and ask screens, until they are in the app's navigation. |
 
 ## Try it
