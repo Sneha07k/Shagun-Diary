@@ -18,12 +18,13 @@ import Ask from "./features/ask/Ask";
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Welcome />} />
       <Route path="/welcome" element={<Welcome />} />
       <Route path="/login" element={<Login />} />
       <Route path="/household" element={<Household />} />
       <Route element={<RequireHousehold />}>
         <Route element={<Layout />}>
-          <Route path="/" element={<Aangan />} />
+          <Route path="/aangan" element={<Aangan />} />
           <Route path="/count" element={<Record />} />
           <Route path="/live" element={<LiveCounting />} />
           <Route path="/ask" element={<Ask />} />
