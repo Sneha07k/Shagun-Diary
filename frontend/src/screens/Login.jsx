@@ -16,7 +16,7 @@ export default function Login() {
       setError("Please type your name.");
       return;
     }
-    navigate("/");
+    navigate("/aangan");
   }
 
   function onSubmit(e) {

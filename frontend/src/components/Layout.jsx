@@ -14,7 +14,7 @@ function Icon({ children }) {
 // The haveli's doors. `short` is the label under the icon on phones.
 const TABS = [
   {
-    to: "/", end: true, en: "Aangan", short: "Aangan", hi: "\u0906\u0901\u0917\u0928",
+    to: "/aangan", en: "Aangan", short: "Aangan", hi: "\u0906\u0901\u0917\u0928",
     icon: (
       <>
         <path d="M4 21V11a8 8 0 0 1 16 0v10" />
@@ -85,7 +85,7 @@ const CHAPTERS = [
 export default function Layout() {
   const me = useMe();
   const { pathname } = useLocation();
-  const home = pathname === "/";
+  const home = pathname === "/aangan";
   const chapter = CHAPTERS.find(([prefix]) => pathname.startsWith(prefix));
 
   return (
@@ -94,7 +94,7 @@ export default function Layout() {
       <header className="haveli">
         <Roofline />
         <div className="haveli-band">
-          <Link to="/" className="brand">
+          <Link to="/aangan" className="brand">
             <Kalash className="brand-mark" />
             <span>
               <span className="app-title">Shagun Diary</span>
