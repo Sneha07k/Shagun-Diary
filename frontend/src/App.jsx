@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
 import RequireHousehold from "./components/RequireHousehold";
 import Login from "./screens/Login";
+import Welcome from "./screens/Welcome";
 import Household from "./screens/Household";
 import HouseholdInfo from "./screens/HouseholdInfo";
 import NotFound from "./screens/NotFound";
@@ -15,6 +16,7 @@ import Ask from "./features/ask/Ask";
 export default function App() {
   return (
     <Routes>
+      <Route path="/welcome" element={<Welcome />} />
       <Route path="/login" element={<Login />} />
       <Route path="/household" element={<Household />} />
       <Route element={<RequireHousehold />}>
