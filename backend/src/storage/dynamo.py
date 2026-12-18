@@ -72,7 +72,9 @@ class Store:
     def __init__(self, table=None):
         if table is None:
             import boto3
-            table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+            # DYNAMODB_ENDPOINT points at DynamoDB Local for Plan B; empty in AWS.
+            dynamodb = boto3.resource("dynamodb", endpoint_url=os.environ.get("DYNAMODB_ENDPOINT") or None)
+            table = dynamodb.Table(os.environ["TABLE_NAME"])
         self.table = table
 
     # ---------- low level ----------
