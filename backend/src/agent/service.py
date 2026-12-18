@@ -13,5 +13,5 @@ class ModelUnavailable(Exception):
 def answer(question: str, ledger: Ledger) -> dict:
     if os.environ.get("FAKE_AGENT") == "1":
         return answer_offline(question, ledger)
-    from agent.assistant import answer_with_agent  # imports Strands only when needed
-    return answer_with_agent(question, ledger)
+    from agent.assistant import answer_with_model  # imports Strands only when needed
+    return answer_with_model(question, ledger)
