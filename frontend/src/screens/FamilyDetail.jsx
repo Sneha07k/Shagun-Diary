@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getFamily } from "../api";
-import { rupees, shortDate } from "../format";
+import { balanceChip, initials, rupees, shortDate } from "../format";
 import { useMe } from "../me";
 
 function balanceNote(balance) {
@@ -37,8 +37,14 @@ export default function FamilyDetail() {
   return (
     <div>
       <Link className="back-link" to="/ledger">{"\u2190"} Ledger</Link>
-      <h2 className="page-title">{family.display_name}</h2>
-      {details && <p className="muted">{details}</p>}
+      <div className="family-hero">
+        <span className="avatar big">{initials(family.display_name)}</span>
+        <div>
+          <h2 className="page-title">{family.display_name}</h2>
+          {details && <p className="muted">{details}</p>}
+          <span className={`chip ${balanceChip(family.balance).tone}`}>{balanceChip(family.balance).label}</span>
+        </div>
+      </div>
 
       <div className="stat-row">
         <div className="stat">
