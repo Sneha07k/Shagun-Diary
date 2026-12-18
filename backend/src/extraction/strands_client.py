@@ -37,23 +37,32 @@ class _Entries(BaseModel):
     entries: list[_Entry]
 
 
+def _provider() -> str:
+    # The SAM template declares these variables as "" in AWS, so empty means "not set".
+    explicit = (os.environ.get("MODEL_PROVIDER") or "").strip().lower()
+    if explicit:
+        return explicit
+    bedrock_id = os.environ.get("BEDROCK_MODEL_ID") or ""
+    return "bedrock" if bedrock_id and bedrock_id != "local" else "ollama"
+
+
 def _model_from_env():
-    provider = os.environ.get("MODEL_PROVIDER", "ollama").lower()
+    provider = _provider()
     if provider == "ollama":
         from strands.models.ollama import OllamaModel
         return OllamaModel(
-            os.environ.get("OLLAMA_HOST", DEFAULT_OLLAMA_HOST),
-            model_id=os.environ.get("OLLAMA_MODEL", DEFAULT_OLLAMA_MODEL),
+            os.environ.get("OLLAMA_HOST") or DEFAULT_OLLAMA_HOST,
+            model_id=os.environ.get("OLLAMA_MODEL") or DEFAULT_OLLAMA_MODEL,
             temperature=0,
             keep_alive="30m",  # loading a model takes seconds; keep it warm through counting night
             # Transcripts are short; a smaller context window saves a few hundred MB on 8 GB laptops.
-            options={"num_ctx": int(os.environ.get("OLLAMA_NUM_CTX", "2048"))},
+            options={"num_ctx": int(os.environ.get("OLLAMA_NUM_CTX") or "2048")},
         )
     if provider == "bedrock":
         from strands.models import BedrockModel
         return BedrockModel(
             model_id=os.environ["BEDROCK_MODEL_ID"],
-            region_name=os.environ.get("AWS_REGION"),
+            region_name=os.environ.get("BEDROCK_REGION") or os.environ.get("AWS_REGION"),
             temperature=0,
         )
     raise ValueError(f"unknown MODEL_PROVIDER {provider!r} (expected 'ollama' or 'bedrock')")

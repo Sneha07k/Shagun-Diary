@@ -119,6 +119,22 @@ def test_strands_client_bad_output_falls_back_to_review():
     assert mention.needs_review and mention.raw_text == "kuch bhi"
 
 
+def test_provider_choice_handles_empty_template_variables(monkeypatch):
+    from extraction.strands_client import _provider
+
+    # AWS: the template declares MODEL_PROVIDER as "", and sets a real Bedrock model
+    monkeypatch.setenv("MODEL_PROVIDER", "")
+    monkeypatch.setenv("BEDROCK_MODEL_ID", "some.bedrock-model")
+    assert _provider() == "bedrock"
+    # Local: start-local passes BedrockModelId=local
+    monkeypatch.setenv("BEDROCK_MODEL_ID", "local")
+    assert _provider() == "ollama"
+    # Explicit choice always wins
+    monkeypatch.setenv("MODEL_PROVIDER", "Ollama")
+    monkeypatch.setenv("BEDROCK_MODEL_ID", "some.bedrock-model")
+    assert _provider() == "ollama"
+
+
 def test_empty_transcript_skips_the_model():
     client = FakeClient()
     assert extract_entries("   ", client) == []
