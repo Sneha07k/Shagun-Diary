@@ -37,7 +37,7 @@ def test_amount_disagreement_is_flagged():
         entry(raw_text="Gupta ji dhai hazaar", surname="Gupta", amount=2000, amount_spoken="dhai hazaar"),
     ]})
     [mention] = extract_entries("Gupta ji dhai hazaar", client)
-    assert mention.amount == 2000
+    assert mention.amount == 2500  # the parser understood every word, so it wins
     assert mention.needs_review
 
 
@@ -86,6 +86,37 @@ def test_repeated_failure_keeps_transcript_for_the_user():
     [mention] = extract_entries("kuch samajh nahi aaya", client)
     assert mention.raw_text == "kuch samajh nahi aaya"
     assert mention.needs_review
+
+
+class FakeStrandsModel:
+    """Mimics a Strands model provider's structured_output (an async generator of events)."""
+
+    def __init__(self, output=None, error=None):
+        self.output, self.error = output, error
+
+    async def structured_output(self, output_model, messages, system_prompt=None):
+        if self.error:
+            raise self.error
+        yield {"output": output_model.model_validate(self.output)}
+
+
+def test_strands_client_returns_entries_through_the_normal_checks():
+    from extraction.strands_client import StrandsClient
+
+    model = FakeStrandsModel({"entries": [
+        {"raw_text": "Sharma ji ikkis sau", "surname": "Sharma", "amount": 2100, "amount_spoken": "ikkis sau"},
+    ]})
+    [mention] = extract_entries("Sharma ji ikkis sau", StrandsClient(model))
+    assert mention.surname == "Sharma" and mention.amount == 2100
+    assert mention.direction == "received" and not mention.needs_review
+
+
+def test_strands_client_bad_output_falls_back_to_review():
+    from extraction.strands_client import StrandsClient
+
+    model = FakeStrandsModel(error=ValueError("Failed to parse or load content into model"))
+    [mention] = extract_entries("kuch bhi", StrandsClient(model))
+    assert mention.needs_review and mention.raw_text == "kuch bhi"
 
 
 def test_empty_transcript_skips_the_model():
