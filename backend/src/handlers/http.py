@@ -34,6 +34,13 @@ class ApiError(Exception):
         self.status, self.message = status, message
 
 
+class RawResponse:
+    """A non-JSON response, e.g. a calendar file. Return it from an @api handler."""
+
+    def __init__(self, body: str, content_type: str, filename: Optional[str] = None, status: int = 200):
+        self.body, self.content_type, self.filename, self.status = body, content_type, filename, status
+
+
 class Request:
     def __init__(self, event: dict):
         self.event = event
@@ -94,6 +101,11 @@ def api(fn: Callable[[Request], Any]) -> Callable[[dict, Any], dict]:
     def handler(event: dict, context: Any = None) -> dict:
         try:
             result = fn(Request(event))
+            if isinstance(result, RawResponse):
+                headers = {"Content-Type": result.content_type}
+                if result.filename:
+                    headers["Content-Disposition"] = f'attachment; filename="{result.filename}"'
+                return {"statusCode": result.status, "headers": headers, "body": result.body}
             status, body = result if isinstance(result, tuple) else (200, result)
             return respond(status, body)
         except ApiError as err:

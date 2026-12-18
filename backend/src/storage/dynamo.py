@@ -222,6 +222,61 @@ class Store:
 
     # ---------- review sessions ----------
 
+    # ---------- events (calendar) ----------
+
+    def create_event(self, household_id: str, event: dict, user_id: str) -> dict:
+        event_id = new_id("evt")
+        item = {"PK": f"HH#{household_id}", "SK": f"EVENT#{event_id}",
+                **{k: v for k, v in event.items() if v is not None},
+                "event_id": event_id, "created_by": user_id, "created_at": now_iso()}
+        self._put_new(item)
+        return _strip_keys(item)
+
+    def list_events(self, household_id: str) -> list[dict]:
+        return [_strip_keys(i) for i in self._query_prefix(f"HH#{household_id}", "EVENT#")]
+
+    def get_event(self, household_id: str, event_id: str) -> dict:
+        item = self._get(f"HH#{household_id}", f"EVENT#{event_id}")
+        if not item:
+            raise NotFoundError(f"event {event_id} not found")
+        return _strip_keys(item)
+
+    def update_event(self, household_id: str, event_id: str, changes: dict,
+                     *, only_if_not_given: bool = False) -> dict:
+        """Set fields (a None value removes the field). Fails if the event doesn't exist."""
+        sets = {k: v for k, v in changes.items() if v is not None}
+        removes = [k for k, v in changes.items() if v is None]
+        names = {f"#f{i}": k for i, k in enumerate([*sets, *removes])}
+        by_name = {v: k for k, v in names.items()}
+        values = {f":v{i}": v for i, v in enumerate(sets.values())}
+        expression = []
+        if sets:
+            expression.append("SET " + ", ".join(f"{by_name[k]} = :v{i}" for i, k in enumerate(sets)))
+        if removes:
+            expression.append("REMOVE " + ", ".join(by_name[k] for k in removes))
+        condition = "attribute_exists(PK)" + (" AND attribute_not_exists(given)" if only_if_not_given else "")
+        kwargs = {"ExpressionAttributeNames": names} if names else {}
+        if values:
+            kwargs["ExpressionAttributeValues"] = values
+        try:
+            if not expression:
+                return self.get_event(household_id, event_id)
+            item = self.table.update_item(
+                Key={"PK": f"HH#{household_id}", "SK": f"EVENT#{event_id}"},
+                UpdateExpression=" ".join(expression), ConditionExpression=condition,
+                ReturnValues="ALL_NEW", **kwargs)["Attributes"]
+        except self.table.meta.client.exceptions.ConditionalCheckFailedException as err:
+            self.get_event(household_id, event_id)  # NotFoundError if it's missing
+            raise ConflictError(f"shagun for event {event_id} is already recorded") from err
+        return _strip_keys(item)
+
+    def delete_event(self, household_id: str, event_id: str) -> None:
+        try:
+            self.table.delete_item(Key={"PK": f"HH#{household_id}", "SK": f"EVENT#{event_id}"},
+                                   ConditionExpression="attribute_exists(PK)")
+        except self.table.meta.client.exceptions.ConditionalCheckFailedException as err:
+            raise NotFoundError(f"event {event_id} not found") from err
+
     def create_session(self, household_id: str, user_id: str, source: str,
                        status: str, session_id: Optional[str] = None) -> dict:
         session_id = session_id or new_id("ses")
