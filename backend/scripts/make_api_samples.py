@@ -11,6 +11,7 @@ Only extraction is scripted (no Bedrock); matching uses Sneha's real resolver.
 import json
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -24,7 +25,7 @@ for key, value in {"AWS_ACCESS_KEY_ID": "x", "AWS_SECRET_ACCESS_KEY": "x", "AWS_
 import boto3  # noqa: E402
 from moto import mock_aws  # noqa: E402
 
-from handlers import core, entries_text, families, health, households, http, sessions, transcription, uploads  # noqa: E402
+from handlers import core, entries_text, events, families, health, households, http, sessions, transcription, uploads  # noqa: E402
 from models import Family, Mention  # noqa: E402
 from storage import Store  # noqa: E402
 
@@ -44,6 +45,8 @@ SCRIPTED = [
 core.extract = lambda transcript: list(SCRIPTED)
 
 USER = "4f1c2a9e-sneha-sub"
+SAMPLE_TODAY = date(2026, 12, 18)  # event dates below are relative to this; the app's mock mode shifts them
+events.today = lambda: SAMPLE_TODAY
 
 
 def event(body=None, path=None, user=USER):
@@ -128,6 +131,29 @@ def main():
         save("families-merge", "POST", "/families/merge", families.merge,
              {"keep_id": "fam_rakesh0001", "merge_id": "fam_sunil00002"},
              note="Fixes a duplicate: entries move to keep_id, merge_id is deleted.")
+
+        # Calendar
+        wedding = save("events-create", "POST", "/events", events.create, {
+            "title": "Rakesh ji ki beti ki shaadi", "date": "2026-12-23", "time": "19:00", "kind": "wedding",
+            "family_id": "fam_rakesh0001", "location": "Rohini, Delhi"},
+            note="kind: wedding, engagement, birthday, anniversary, griha_pravesh, mundan, naming, festival, other. "
+                 "time, family_id, location, notes optional; remind_days defaults to [7, 1]. "
+                 "suggestion = what the family gave us last, rounded to a shagun amount (null without history).")
+        store.create_event(hh_id, {"title": "Sunita bua ka griha pravesh", "date": "2027-01-15",
+                                   "kind": "griha_pravesh", "family_id": "fam_sunita0003",
+                                   "remind_days": [7, 1]}, USER)
+        store.create_event(hh_id, {"title": "Diwali milan", "date": "2027-11-08", "kind": "festival",
+                                   "remind_days": [3]}, USER)
+        save("events-list", "GET", "/events", events.list_all,
+             note="Sorted by date. reminders = events due within their remind_days whose shagun isn't given yet: "
+                  "show them as a banner. days_until is from today in India.")
+        eid = wedding["event_id"]
+        save("events-update", "PUT", f"/events/{eid}", events.update, {"notes": "Lehenga ka shagun alag", "remind_days": [3, 1]},
+             {"id": eid}, note="Send only the fields that change; null clears an optional field.")
+        save("events-given", "POST", f"/events/{eid}/given", events.mark_given, {"amount": 2100, "items": ["mithai"]},
+             {"id": eid}, note="Records our shagun as a 'given' entry in the family's ledger. 409 if already recorded; "
+                               "400 if the event has no family.")
+        save("events-delete", "DELETE", f"/events/{eid}", events.delete, path_params={"id": eid})
 
         upload = save("uploads", "POST", "/uploads", uploads.handler, {"content_type": "audio/webm"},
                       note="Then PUT the audio file to upload.url with the given headers, "

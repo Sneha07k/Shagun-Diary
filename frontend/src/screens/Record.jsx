@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createEntriesFromText } from "../api";
 import Greeting from "../components/Greeting";
+import UpcomingReminder from "../components/UpcomingReminder";
 
 const EXAMPLE =
   "Sharma ji Rohini wale, ikkis sau aur mithai ka dabba. Sharma uncle, gyarah sau. Sunita bua, ikyavan sau. Pinky ke sasural wale, do hazaar ek sau. Rakesh Sharma ji Rohini se, paanch hazaar ek sau.";
@@ -32,6 +33,7 @@ export default function Record() {
   return (
     <form onSubmit={onSubmit}>
       <Greeting />
+      <UpcomingReminder />
       <div className="banner">
         <span className="banner-tag">COUNTING NIGHT</span>
         <h2 className="banner-title">Counting night, solved.</h2>

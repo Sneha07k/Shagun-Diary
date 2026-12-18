@@ -133,7 +133,7 @@ Resources:
       CorsConfiguration:
         AllowOrigins: [!Ref AllowedOrigin]
         AllowHeaders: [authorization, content-type, x-user-id]  # x-user-id: local dev only
-        AllowMethods: [GET, POST, OPTIONS]
+        AllowMethods: [GET, POST, PUT, DELETE, OPTIONS]
         MaxAge: 600
       Auth:
         DefaultAuthorizer: CognitoJwt
@@ -255,6 +255,35 @@ Resources:
         Post:
           Type: HttpApi
           Properties: { ApiId: !Ref HttpApi, Path: /families/merge, Method: POST }
+
+  # ------------------------------------------------- calendar
+  EventsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handlers.events.handler  # one function for every /events route
+      Policies: [DynamoDBCrudPolicy: { TableName: !Ref DataTable }]
+      Events:
+        List:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /events, Method: GET }
+        Create:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /events, Method: POST }
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/events/{id}", Method: GET }
+        Update:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/events/{id}", Method: PUT }
+        Delete:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/events/{id}", Method: DELETE }
+        Given:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/events/{id}/given", Method: POST }
+        Calendar:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/events/{id}/ics", Method: GET }
 
   # ------------------------------------------------- Ishita: agent + photos
   AskFunction:
