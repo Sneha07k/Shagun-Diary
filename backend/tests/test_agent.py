@@ -86,19 +86,68 @@ def test_offline_never_guesses_without_history(ledger):
     assert unknown["suggested_amount"] is None and "nahi mili" in unknown["answer"]
 
 
-def test_strands_tools_record_sources_without_calling_bedrock(ledger):
+class ReadsAs:
+    """A stand-in model whose structured output is fixed, like Strands' OllamaModel.structured_output."""
+
+    def __init__(self, **fields):
+        self.fields = fields
+
+    async def structured_output(self, output_model, messages, system_prompt=None):
+        yield {"output": output_model(**self.fields)}
+
+
+class NeverCalled:
+    async def structured_output(self, *args, **kwargs):
+        raise AssertionError("the model was asked although the ledger words were enough")
+        yield
+
+
+def test_ledger_words_are_enough_so_the_model_is_not_asked(ledger):
     pytest.importorskip("strands")
-    from strands.models import BedrockModel
+    from agent.assistant import answer_with_model
 
-    from agent.assistant import build_agent
+    out = answer_with_model("शर्मा जी रोहिणी वाले को कितना देना है?", ledger, NeverCalled())
+    assert out["family"]["family_id"] == "fam_rakesh" and out["suggested_amount"] == 2100
+    assert answer_with_model("Sharma ji ko kitna?", ledger, NeverCalled())["answer"].startswith("Kaun se?")
 
-    found = {}
-    agent = build_agent(ledger, found, BedrockModel(model_id="test", region_name="us-east-1"))
-    agent.tool.search_families(surname="Sharma", locality="Rohini")
-    agent.tool.get_history(family_id="fam_rakesh")
-    agent.tool.suggest_amount_for_family(family_id="fam_rakesh")
-    assert found["candidates"][0]["family_id"] == "fam_rakesh"
-    assert len(found["sources"]) == 3 and found["suggested_amount"] == 2100
+
+def test_model_reads_what_the_ledger_words_miss(ledger):
+    pytest.importorskip("strands")
+    from agent.assistant import answer_with_model
+
+    # Words run together, as people type: no ledger word matches, so the model reads it
+    out = answer_with_model("Sharmaji Rohiniwale ko kitna?", ledger, ReadsAs(surname="Sharma", locality="Rohini"))
+    assert out["mode"] == "model" and out["family"]["family_id"] == "fam_rakesh"
+    assert out["suggested_amount"] == 2100 and "₹2,100" in out["answer"]
+
+
+def test_model_cannot_add_an_amount_the_ledger_does_not_have(ledger):
+    pytest.importorskip("strands")
+    from agent.assistant import answer_with_model
+
+    out = answer_with_model("Kapoor sahab ko kitna dena hai?", ledger, ReadsAs(surname="Kapoor"))
+    assert out["suggested_amount"] is None and not any(ch.isdigit() for ch in out["answer"])
+
+
+def test_null_written_as_text_counts_as_empty():
+    pytest.importorskip("strands")
+    from agent.assistant import read_question
+
+    # llama3.2:3b wrote given_name "null"; it must not become part of the name searched for
+    read = read_question("Chandigarh wale mama ko kitna?",
+                         ReadsAs(given_name="null", surname="None", locality="Chandigarh", relation="mama"))
+    assert read["given_name"] is None and read["surname"] is None
+    assert read["locality"] == "Chandigarh" and read["relation"] == "mama"
+
+
+def test_eval_counts_an_amount_made_up_in_the_text_as_wrong_advice():
+    from agent.eval.__main__ import classify
+
+    made_up = {"answer": "Kapoor sahab ko 10,000 dena hai.", "suggested_amount": None, "sources": []}
+    assert classify({"expect": "unknown"}, made_up) == "invented_in_text"
+    from_ledger = {"answer": "₹2,100 dena theek rahega. Rakesh ne 2000 diya tha (2024-02-11).",
+                   "suggested_amount": 2100, "family": {"family_id": "fam_rakesh"}, "sources": [{"amount": 2000}]}
+    assert classify({"expect": "answer", "family": "fam_rakesh", "amount": 2100}, from_ledger) == "correct"
 
 
 @pytest.fixture
@@ -111,32 +160,13 @@ def plan_b(monkeypatch):
     monkeypatch.setenv("OLLAMA_MODEL", "llama3.2:3b")
 
 
-def test_plan_b_uses_the_ollama_model_from_env(plan_b):
-    from strands.models.ollama import OllamaModel
-
-    from agent.assistant import default_model
-
-    model = default_model()
-    assert isinstance(model, OllamaModel)
-    assert model.host == "http://127.0.0.1:1" and model.get_config()["model_id"] == "llama3.2:3b"
-
-
-def test_plan_b_without_a_model_name_says_so(plan_b, monkeypatch, ledger):
-    from agent.assistant import answer_with_agent
-    from agent.service import ModelUnavailable
-
-    monkeypatch.setenv("OLLAMA_MODEL", "")
-    with pytest.raises(ModelUnavailable, match="OLLAMA_MODEL"):
-        answer_with_agent("Sunita bua ko kitna dena hai?", ledger)
-
-
 def test_ask_says_when_ollama_is_not_running(plan_b, ledger, monkeypatch):
     from handlers import ask
 
     monkeypatch.setattr(ask, "StoreLedger", lambda household_id: ledger)
     monkeypatch.setattr("handlers.http.Request.household_id", lambda self: "hh_test")
 
-    response = ask.handler({"body": json.dumps({"question": "Sunita bua ko kitna dena hai?"})})
+    response = ask.handler({"body": json.dumps({"question": "Kapoor sahab ko kitna dena hai?"})})
     assert response["statusCode"] == 503
     assert "not reachable at http://127.0.0.1:1" in json.loads(response["body"])["error"]
 
