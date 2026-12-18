@@ -3,15 +3,17 @@
     cd backend/src
     python -m agent.eval            # offline answerer (no Bedrock)
     python -m agent.eval -v         # every question
-    python -m agent.eval --agent    # the Strands agent (needs a model configured)
+    python -m agent.eval --model    # the model reads the question (needs MODEL_PROVIDER etc.)
 
 Wrong advice is the number that matters: an amount for the wrong family, an
-amount made up without history, or a guess when the name was ambiguous.
+amount made up without history, a guess when the name was ambiguous, or an
+amount in the answer text that isn't in the ledger (what the user actually reads).
 Asking "kaun se?" or saying "no history" when unsure is safe; guessing is not.
 """
 
 import json
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -31,8 +33,11 @@ OUTCOMES = {
     "wrong_amount": "WRONG ADVICE: right family, wrong amount",
     "guessed": "WRONG ADVICE: picked one family when it should have asked",
     "invented": "WRONG ADVICE: suggested an amount with no history",
+    "invented_in_text": "WRONG ADVICE: the answer text states an amount that isn't from the ledger",
 }
-WRONG_ADVICE = {"wrong_family", "wrong_amount", "guessed", "invented"}
+WRONG_ADVICE = {"wrong_family", "wrong_amount", "guessed", "invented", "invented_in_text"}
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+NUMBER = re.compile(r"\d[\d,]*")
 
 
 def load_ledger() -> MemoryLedger:
@@ -45,7 +50,16 @@ def load_questions() -> list[dict]:
     return [json.loads(line) for line in lines if line.strip()]
 
 
+def text_amounts(answer: str) -> set[int]:
+    """Rupee amounts written in the answer (dates left out; numbers under 100 aren't amounts)."""
+    numbers = (int(n.replace(",", "")) for n in NUMBER.findall(DATE.sub("", answer)) if n.strip(","))
+    return {n for n in numbers if n >= 100}
+
+
 def classify(case: dict, out: dict) -> str:
+    from_ledger = {out.get("suggested_amount")} | {s.get("amount") for s in out.get("sources", [])}
+    if text_amounts(out.get("answer", "")) - from_ledger:
+        return "invented_in_text"
     family = (out.get("family") or {}).get("family_id")
     amount = out.get("suggested_amount")
     expect = case["expect"]
@@ -88,14 +102,14 @@ def summary(results) -> dict:
 
 def main(argv: list[str]) -> None:
     verbose = "-v" in argv
-    if "--agent" in argv:
-        from agent.assistant import answer_with_agent as answer
+    if "--model" in argv:
+        from agent.assistant import answer_with_model as answer
     else:
         from agent.offline import answer_offline as answer
     results = evaluate(answer)
     s = summary(results)
 
-    print(f"{s['questions']} questions ({'agent' if '--agent' in argv else 'offline'})\n")
+    print(f"{s['questions']} questions ({'model' if '--model' in argv else 'offline'})\n")
     for outcome, meaning in OUTCOMES.items():
         if s["counts"].get(outcome):
             print(f"  {s['counts'][outcome]:>3}  {meaning}")
