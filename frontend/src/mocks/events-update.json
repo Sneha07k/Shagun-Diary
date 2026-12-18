@@ -1,0 +1,49 @@
+{
+  "note": "Send only the fields that change; null clears an optional field.",
+  "request": {
+    "method": "PUT",
+    "path": "/events/evt_5735c5703093",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    },
+    "body": {
+      "notes": "Lehenga ka shagun alag",
+      "remind_days": [
+        3,
+        1
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "title": "Rakesh ji ki beti ki shaadi",
+      "date": "2026-12-23",
+      "time": "19:00",
+      "kind": "wedding",
+      "family_id": "fam_rakesh0001",
+      "location": "Rohini, Delhi",
+      "remind_days": [
+        3,
+        1
+      ],
+      "event_id": "evt_5735c5703093",
+      "created_by": "4f1c2a9e-sneha-sub",
+      "created_at": "2026-12-18T09:53:37.278+00:00",
+      "notes": "Lehenga ka shagun alag",
+      "days_until": 5,
+      "status": "upcoming",
+      "remind": false,
+      "family": {
+        "family_id": "fam_rakesh0001",
+        "display_name": "Rakesh Sharma",
+        "locality": "Rohini"
+      },
+      "suggestion": {
+        "amount": 5100,
+        "last_received": 5100,
+        "reason": "what they gave us last time, rounded to a shagun amount"
+      }
+    }
+  }
+}

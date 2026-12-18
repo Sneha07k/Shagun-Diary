@@ -36,6 +36,13 @@ ledger   -> GET /families -> GET /families/{id}
 | GET | `/families` | – | `{"families": [Family + totals]}` newest activity first |
 | GET | `/families/{id}` | – | `Family + totals + entries: [Entry]` |
 | POST | `/families/merge` | `{"keep_id", "merge_id"}` | `{family, merged_from}` |
+| GET | `/events` | – | `{events: [Event], reminders: [Event]}` sorted by date; `reminders` = due soon, shagun not given |
+| POST | `/events` | `{title, date, kind?, time?, family_id?, location?, notes?, remind_days?}` | `201 Event` |
+| GET | `/events/{id}` | – | `Event` |
+| PUT | `/events/{id}` | any Event field; `null` clears an optional one | `Event` |
+| DELETE | `/events/{id}` | – | `{deleted}` |
+| POST | `/events/{id}/given` | `{amount, items?}` | `201 {event, entry}`: adds a `given` entry to the family's ledger; `409` if already recorded |
+| GET | `/events/{id}/ics` | – | `text/calendar` file with alarms, to add to the phone's calendar |
 
 ## Shapes
 
@@ -87,6 +94,17 @@ ledger   -> GET /families -> GET /families/{id}
 **Voice:** after `PUT` to `upload.url` (with the returned `Content-Type` header), poll
 `GET /sessions/{id}` every 2–3 s until `status` is `ready` or `failed` (usually 15–60 s).
 Voice is off by default (`EnableTranscribe=false`): Transcribe needs the AWS Paid plan.
+
+### Event (calendar)
+`{event_id, title, date: "2027-02-05", time?: "19:00", kind, family_id?, location?, notes?,
+remind_days: [7, 1], days_until, status: upcoming | today | past | given, remind: bool,
+family: {family_id, display_name, locality} | null,
+suggestion: {amount, last_received, reason} | null, given?: {amount, at, by, entry_id}}`
+
+- `kind`: wedding, engagement, birthday, anniversary, griha_pravesh, mundan, naming, festival, other.
+- `days_until` and `status` use today's date in India (IST).
+- `suggestion` is what that family last gave us, rounded up to a customary amount (Ishita's `suggest_amount`).
+- Samples: `api-samples/events-*.json`.
 
 ## Run locally (no AWS account)
 

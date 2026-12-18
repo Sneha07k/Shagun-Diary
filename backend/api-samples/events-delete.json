@@ -1,0 +1,15 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/events/evt_5735c5703093",
+    "headers": {
+      "Authorization": "Bearer <Cognito ID token>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "deleted": "evt_5735c5703093"
+    }
+  }
+}
