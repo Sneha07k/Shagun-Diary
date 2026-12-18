@@ -7,6 +7,7 @@ import Household from "./screens/Household";
 import HouseholdInfo from "./screens/HouseholdInfo";
 import NotFound from "./screens/NotFound";
 import Record from "./screens/Record";
+import Aangan from "./screens/Aangan";
 import Review from "./screens/Review";
 import Ledger from "./screens/Ledger";
 import Calendar from "./screens/Calendar";
@@ -22,7 +23,8 @@ export default function App() {
       <Route path="/household" element={<Household />} />
       <Route element={<RequireHousehold />}>
         <Route element={<Layout />}>
-          <Route path="/" element={<Record />} />
+          <Route path="/" element={<Aangan />} />
+          <Route path="/count" element={<Record />} />
           <Route path="/live" element={<LiveCounting />} />
           <Route path="/ask" element={<Ask />} />
           <Route path="/review/:sessionId" element={<Review />} />

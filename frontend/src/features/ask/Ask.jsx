@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import HindiKeyboard from "../live/HindiKeyboard";
 import { ask } from "./api";
 import "./ask.css";
@@ -10,7 +11,8 @@ function rupees(amount) {
 }
 
 export default function Ask() {
-  const [question, setQuestion] = useState("");
+  const location = useLocation();
+  const [question, setQuestion] = useState(location.state?.question ?? ""); // asked from the Aangan
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
