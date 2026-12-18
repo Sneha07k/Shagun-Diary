@@ -11,7 +11,7 @@
 .live-stats div {
   flex: 1;
   padding: 10px;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 10px;
   text-align: center;
@@ -21,7 +21,7 @@
 .live-stats strong { display: block; font-size: 20px; color: var(--ink); }
 
 .live-controls { display: flex; gap: 8px; margin-bottom: 12px; }
-.live-controls select { padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+.live-controls select { padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
 .live-mic {
   flex: 1;
   padding: 14px;
@@ -48,8 +48,8 @@
 .live-interim { color: var(--muted); }
 
 .live-type { display: flex; gap: 8px; margin-bottom: 16px; }
-.live-type input { flex: 1; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; background: #fff; color: var(--ink); }
-.live-type button { padding: 0 16px; border: 1px solid var(--primary); border-radius: 10px; background: #fff; color: var(--primary); }
+.live-type input { flex: 1; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 16px; background: var(--card); color: var(--ink); }
+.live-type button { padding: 0 16px; border: 1px solid var(--primary); border-radius: 10px; background: var(--card); color: var(--primary); }
 
 
 .live-photo {
@@ -58,13 +58,13 @@
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   font-size: 20px;
   cursor: pointer;
 }
 
 .live-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.live-card { padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.live-card { padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
 .live-card.failed { border-color: var(--primary); }
 .live-card a { display: inline-block; margin-top: 6px; color: var(--primary); font-size: 14px; }
 .live-said { color: var(--muted); font-size: 13px; font-style: italic; margin-bottom: 6px; }
@@ -86,12 +86,12 @@
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-size: 14px;
 }
 .live-choices button.primary { border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 600; }
-.live-badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #f4efe9; }
+.live-badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--parchment); }
 .live-badge.auto_link { background: var(--green-soft); color: var(--green); }
 .live-badge.ask_user { background: var(--gold-soft); color: var(--gold-ink); }
 

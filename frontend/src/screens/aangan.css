@@ -1,0 +1,146 @@
+/* The Aangan (courtyard) home. One column on phones; on wide screens three panels like the
+   walls of a courtyard: the bahi-khata on the left, the garden in the middle, Ally and the
+   kalash on the right. */
+
+.aangan {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "hero" "lena" "garden" "pages" "ally";
+}
+.aangan-hero { grid-area: hero; }
+.garden { grid-area: garden; }
+.pages { grid-area: pages; }
+.ally { grid-area: ally; }
+.lena-dena { grid-area: lena; }
+
+/* shared panel look */
+.garden, .ally, .lena-dena {
+  position: relative;
+  background: var(--card);
+  background-image: var(--texture);
+  border: 1.5px solid var(--gold);
+  border-radius: 4px;
+  box-shadow: var(--frame), var(--shadow);
+  padding: 18px 16px;
+}
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.panel-head h2 { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; color: var(--maroon); line-height: 1.1; }
+.panel-hi { font-size: 0.85rem; color: var(--sindoor); white-space: nowrap; }
+
+/* ---- hero: a parchment window with an arched top ---- */
+.aangan-hero {
+  position: relative;
+  text-align: center;
+  padding: 34px 18px 22px;
+  background: rgba(253, 248, 236, 0.92);
+  border: 1.5px solid var(--gold);
+  border-radius: 50% 50% 4px 4px / 64px 64px 4px 4px;
+  box-shadow: inset 0 0 0 5px rgba(253, 248, 236, 0.92), inset 0 0 0 6px rgba(184, 137, 58, 0.6), var(--shadow);
+}
+.aangan-hero::before { content: ""; position: absolute; left: 50%; top: -18px; width: 52px; height: 39px; transform: translateX(-50%); background: var(--lotus-mark) no-repeat center / contain; }
+.aangan-date { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.04em; }
+.aangan-hello { font-family: var(--serif); font-size: clamp(1.9rem, 8vw, 2.4rem); font-weight: 700; color: var(--maroon); line-height: 1.1; margin: 2px 0 6px; }
+.aangan-summary { color: #5e4532; font-size: 0.98rem; }
+.aangan-actions { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 16px; }
+.aangan .aangan-start { display: inline-block; width: auto; padding: 14px 30px; }
+
+/* ---- occasion garden: buds and blooms over Pichwai water ---- */
+.garden-key { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+.garden-pond {
+  position: relative;
+  margin: 0 -6px -8px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(226, 233, 207, 0) 0%, rgba(226, 233, 207, 0.9) 100%);
+}
+.garden-row { list-style: none; display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-end; gap: 10px 6px; padding: 14px 6px 0; position: relative; z-index: 1; }
+.bloom a { display: flex; flex-direction: column; align-items: center; width: 112px; text-align: center; text-decoration: none; color: var(--ink); }
+.bloom-art { width: 86px; height: 64px; }
+.bloom-art.bud { width: 30px; height: 68px; animation: bob 5s ease-in-out infinite alternate; }
+.bloom:nth-child(even) .bloom-art.bud { animation-delay: -2s; }
+@keyframes bob { from { translate: 0 0; } to { translate: 0 -3px; } }
+.bloom-title { font-family: var(--serif); font-size: 1.02rem; font-weight: 700; color: var(--maroon); line-height: 1.15; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bloom-when { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+.bloom.today .bloom-when { color: var(--sindoor); }
+.bloom.given .bloom-when { color: var(--forest); }
+.bloom a:hover .bloom-title { text-decoration: underline; text-decoration-color: var(--gold); }
+.garden-empty { position: relative; z-index: 1; padding: 22px 10px 8px; text-align: center; color: var(--muted); }
+.garden-empty a { color: var(--sindoor); font-weight: 600; }
+.garden-water { position: relative; margin-top: -6px; height: 44px; }
+.garden-water .water { position: absolute; left: 0; bottom: 0; }
+.garden-pad { position: absolute; z-index: 1; width: 70px; height: 20px; bottom: 10px; }
+.garden-pad.g1 { left: 8%; }
+.garden-pad.g2 { right: 10%; width: 56px; bottom: 16px; }
+
+/* ---- recent pages: a red-bound bahi-khata with ruled lines ---- */
+.pages-sheet {
+  position: relative;
+  padding: 18px 16px 14px 40px;
+  background:
+    linear-gradient(90deg, transparent 27px, rgba(184, 50, 42, 0.45) 27px, rgba(184, 50, 42, 0.45) 28px, transparent 28px),
+    repeating-linear-gradient(180deg, transparent 0 33px, rgba(184, 50, 42, 0.14) 33px 34px),
+    #fdf6e6;
+  border: 3px double var(--sindoor);
+  border-radius: 3px;
+  box-shadow: 0 0 0 6px #8f2a22, 0 0 0 7px var(--gold), 0 14px 30px rgba(90, 50, 20, 0.2);
+  margin: 7px;
+}
+.pages-key { font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; display: flex; gap: 12px; }
+.recv { color: var(--sindoor); }
+.gave { color: var(--teal); }
+.pages-list { list-style: none; }
+.pages-list li + li { border-top: 1px dashed rgba(184, 50, 42, 0.25); }
+.pages-list a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; text-decoration: none; color: inherit; }
+.pages-list a:hover .page-name { color: var(--sindoor); }
+.page-who { min-width: 0; }
+.page-name { display: block; font-family: var(--serif); font-size: 1.15rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-meta { display: block; font-size: 0.76rem; color: var(--muted); }
+.page-amounts { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--serif); font-size: 1.08rem; font-weight: 700; white-space: nowrap; }
+
+/* ---- Ally the parrot in a green arch ---- */
+.ally { text-align: center; }
+.ally-arch { position: relative; width: 150px; height: 160px; margin: -4px auto 8px; }
+.ally-arch .arch-shape { position: absolute; inset: 0; width: 100%; height: 100%; fill: #e4ead3; stroke: var(--gold); stroke-width: 2px; }
+.ally-parrot { position: absolute; left: 50%; bottom: 4px; width: 100px; height: 132px; transform: translateX(-50%); }
+.ally .panel-head { justify-content: center; }
+.ally-line { color: #5e4532; font-size: 0.93rem; margin-bottom: 10px; }
+.ally .ask-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 12px; }
+.ally .ask-chips button { padding: 8px 12px; border: 1px solid var(--gold); border-radius: 999px; background: var(--paper); color: var(--maroon); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.ally .ask-chips button:hover { background: var(--gold-soft); }
+.ally-form { display: flex; gap: 8px; }
+.ally-form input { flex: 1; min-width: 0; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: var(--radius); font: inherit; background: #fffdf6; color: var(--ink); }
+.ally-form input:focus { outline: none; border-color: var(--maroon); }
+.ally-form button { padding: 0 18px; border: 1px solid var(--gold); border-radius: var(--radius); background: var(--maroon); color: var(--ivory); font: inherit; font-weight: 700; cursor: pointer; }
+.ally-form button:disabled { background: #cdbca0; border-color: #cdbca0; cursor: not-allowed; }
+
+/* ---- lena-dena: the two kalash ---- */
+.pots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; margin-top: 6px; }
+.pot { display: flex; flex-direction: column; align-items: center; }
+.pot-art { width: 74px; height: 88px; margin-bottom: 4px; }
+.pot-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.pot.recv .pot-label { color: var(--sindoor); }
+.pot.gave .pot-label { color: var(--teal); }
+.pot-value { font-family: var(--serif); font-size: 1.55rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.return-bar { display: block; text-align: center; text-decoration: none; padding: 10px 12px; border-radius: var(--radius); background: var(--maroon); color: var(--ivory); border: 1px solid var(--gold); box-shadow: inset 0 0 0 3px var(--maroon), inset 0 0 0 4px rgba(227, 194, 122, 0.6); font-size: 0.92rem; }
+.return-bar strong { font-family: var(--serif); font-size: 1.15rem; color: var(--gold-light); }
+.return-bar:hover { background: var(--maroon-deep); }
+
+@media (min-width: 700px) {
+  .aangan { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "hero hero" "garden garden" "pages lena" "pages ally"; }
+}
+
+@media (min-width: 1080px) {
+  .aangan {
+    grid-template-columns: 300px minmax(0, 1fr) 310px;
+    grid-template-areas:
+      "pages hero ally"
+      "pages garden ally"
+      "pages garden lena";
+    align-items: start;
+  }
+  .aangan-hero { padding: 40px 28px 26px; }
+  .aangan-hello { font-size: 2.9rem; }
+  .bloom-art { width: 100px; height: 75px; }
+  .bloom-art.bud { width: 36px; height: 82px; }
+}
