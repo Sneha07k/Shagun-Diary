@@ -32,7 +32,7 @@ Each line has the extracted fields (`mention`) and the correct answer (`expected
 
 - **Wrong-merge rate:** linked automatically to the wrong family. This is the most important number, because a wrong merge silently corrupts the ledger.
 - **Duplicate rate:** created a new family when the right one already existed.
-- **Ask rate:** how often the user has to confirm. The top option is pre-selected, so a correct ask costs one tap.
+- **Ask rate:** how often the user has to confirm. The likely families are listed with reasons, so a correct ask costs one tap to pick the right one.
 
 ## Results (synthetic set, 40 utterances)
 
@@ -111,7 +111,7 @@ Each is checked for what matters on counting night: the right number of envelope
 | Right place kept after "X wale nahi, Y wale" | — | **2/2** |
 | Flagged for review when the speaker was unsure | — | 2/3 |
 
-It identified **the right person in 15 of 15**, including long conversational sentences (*"Arey ye Sharma ji ke yahan se aaya hai, Rohit ke papa wale, gyarah hazaar"*).
+It captured **the main name or relation in 15 of 15**, including long conversational sentences (*"Arey ye Sharma ji ke yahan se aaya hai, Rohit ke papa wale, gyarah hazaar"*).
 
 ## What failed
 
