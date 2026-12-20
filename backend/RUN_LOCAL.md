@@ -1,4 +1,4 @@
-# Run Shagun Diary locally (Plan B)
+# Run Shagun Diary locally 
 
 One command starts the database, the API and the app on your laptop, using AWS's open-source tools:
 
