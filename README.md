@@ -4,7 +4,7 @@
 
 Built for **Winter Hacks 2026** (WeMakeDevs × AWS) on **AWS's open-source tools**: Strands Agents, AWS SAM CLI, Amazon DynamoDB Local.
 
-> 🎬 **Demo video:** _link coming_ · 📊 **Evaluation:** [eval/README.md](eval/README.md) · ▶️ **Run it:** [backend/RUN_LOCAL.md](backend/RUN_LOCAL.md)
+> 🎬 **Demo video:** [https://youtu.be/mSYnum4pzIM] · 📊 **Evaluation:** [eval/README.md](eval/README.md) · ▶️ **Run it:** [backend/RUN_LOCAL.md](backend/RUN_LOCAL.md)
 
 ---
 
